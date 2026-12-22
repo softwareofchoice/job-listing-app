@@ -65,9 +65,46 @@ directly on your computer, set `OLLAMA_URL=http://host.docker.internal:11434` in
 out with `companies.exclude`, or search only your own with `use_built_in: false`. A scan tells you when a company is no
 longer on its job board.
 
-**Find companies** in the app is optional. It uses [Brave Search](https://brave.com/search/api) to look for your job
-titles on the three services, checks each new company's board, and shows the lines to paste into your config. It needs
-`BRAVE_API_KEY` in `.env`. Results are not saved, because Brave's terms do not allow storing them on ordinary plans.
+### Find more companies
+
+Optional. This uses [Brave Search](https://brave.com/search/api) to look for your job titles on the three services and
+lists companies you are not searching yet.
+
+1. Get a Brave Search API key and add it to `.env`:
+
+   ```bash
+   BRAVE_API_KEY=your-key
+   ```
+
+2. Restart the app so it reads the key:
+
+   ```bash
+   docker compose up -d
+   ```
+
+3. Open <http://localhost:8000/companies>, or choose **Find companies** at the top of the app, then choose **Search for
+   companies**. It can take a minute. Each company's own job board is checked, so you see how many jobs are open and how
+   many match your settings.
+
+4. Copy the companies you want into `config/config.yaml` under `boards`. If a service already has a list there, add only
+   the lines starting with a dash:
+
+   ```yaml
+   boards:
+     greenhouse:
+       - "acme"
+     lever: []
+     ashby:
+       - "example-co"
+   ```
+
+5. Choose **Scan now**. The new companies are included in this and every later scan.
+
+Copy what you want before leaving the page: results are not saved, because Brave's terms do not allow storing them on
+ordinary plans. Running it about once a week is plenty.
+
+It searches for the `titles` in your config. Each search uses up to `discovery.max_requests` Brave requests, 20 by
+default. With many titles, raise it so that every title is searched: each needs at least four requests.
 
 ## Link to the job tracker
 
