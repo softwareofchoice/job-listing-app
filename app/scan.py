@@ -13,7 +13,7 @@ import httpx
 from app import db
 from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
 from app.company_index import IndexUnavailable, update_companies
-from app.config import CONFIG_PATH, Board, Config, ConfigError, load_config
+from app.config import CONFIG_PATH, Board, Config, ConfigError, Weights, load_config
 from app.jobspipe import JobsPipeError, find_companies
 from app.llm import (
     LLMUnavailable,
@@ -24,6 +24,7 @@ from app.llm import (
     ranking_key,
 )
 from app.matching import Match, could_match, match_job
+from app.notify import EmailError, send_result
 from app.resume import read_resume
 from app.sources import BoardNotFound, Job, SourceError, fetch_jobs
 
@@ -65,6 +66,7 @@ class Scan:
 
     def run(self) -> str:
         status = "failed"
+        config = None
         try:
             config = load_config()
             resume = read_resume(CONFIG_PATH.parent / config.resume)
@@ -78,8 +80,16 @@ class Scan:
             raise
         finally:
             self.update(status=status, finished_at=datetime.now(UTC))
+            self.email(config.weights if config else Weights())
             self.conn.close()  # Also releases the lock.
         return status
+
+    def email(self, weights: Weights) -> None:
+        try:
+            scan = db.latest_scan(self.conn)
+            send_result(scan, db.jobs_found_since(self.conn, weights, scan["started_at"]))
+        except EmailError as error:
+            self.problem(f"Could not send the email. {error}")
 
     def fetch(self, config: Config) -> bool:
         """Returns whether at least one board could be read."""

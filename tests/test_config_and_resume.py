@@ -13,7 +13,6 @@ TEXT = "Backend engineer with eight years of Python, PostgreSQL and Docker exper
 def test_example_config_is_valid():
     config = load_config(EXAMPLE)
     assert config.companies.use_built_in
-    assert config.search.locations == []
 
 
 @pytest.mark.parametrize(
@@ -64,3 +63,9 @@ def test_unusable_resumes(tmp_path, name, content, message):
     path.write_text(content)
     with pytest.raises(ConfigError, match=message):
         read_resume(path)
+
+
+def test_a_list_with_nothing_under_it_is_empty(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text("resume: a.pdf\nsearch: {titles: [Engineer], skills: [Python], locations: }\n")
+    assert load_config(path).search.locations == []
