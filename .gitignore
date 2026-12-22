@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.env
+
+# Your resume and settings stay on your machine.
+/config/*
+!/config/config.example.yaml

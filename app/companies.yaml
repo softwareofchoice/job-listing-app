@@ -1,0 +1,2433 @@
+# Companies searched by default. Each board was live when it was added.
+# The part before the colon is the name in the board's address. Without a company name
+# after it, one is made from the address.
+#
+# Lever stopped allowing Common Crawl in late 2025, so its companies come from older
+# indexes and are not updated by themselves.
+
+greenhouse:
+  adyen: Adyen
+  affirm: Affirm
+  airbnb: Airbnb
+  airtable: Airtable
+  akunacapital: Akuna Capital
+  algolia: Algolia
+  alphasense: AlphaSense
+  anthropic: Anthropic
+  applovin: AppLovin
+  appsflyer: AppsFlyer
+  aqr: AQR
+  asana: Asana
+  assemblyai: AssemblyAI
+  astranis: Astranis
+  attentive: Attentive
+  axios: Axios
+  axon: Axon
+  betterment: Betterment
+  bird: Bird
+  bitgo: BitGo
+  bitwarden: Bitwarden
+  blend: Blend
+  blockchain: Blockchain.com
+  bloomreach: Bloomreach
+  branch: Branch
+  braze: Braze
+  brex: Brex
+  bridgewater89: Bridgewater Associates
+  buildkite: Buildkite
+  buzzfeed: BuzzFeed
+  cabify: Cabify
+  calm: Calm
+  canonical: Canonical
+  capellaspace: Capella Space
+  carta: Carta
+  celonis: Celonis
+  checkr: Checkr
+  chime: Chime
+  circleci: CircleCI
+  cloudflare: Cloudflare
+  cockroachlabs: Cockroach Labs
+  codeforamerica: Code for America
+  coinbase: Coinbase
+  collectivehealth: Collective Health
+  collibra: Collibra
+  consensys: Consensys
+  contentful: Contentful
+  contentstack: Contentstack
+  coreweave: CoreWeave
+  cultureamp: Culture Amp
+  customerio: Customer.io
+  dashlane: Dashlane
+  databricks: Databricks
+  datadog: Datadog
+  dataiku: Dataiku
+  deliveroo: Deliveroo
+  descript: Descript
+  discord: Discord
+  doordashusa: DoorDash
+  dremio: Dremio
+  dropbox: Dropbox
+  drweng: DRW
+  duolingo: Duolingo
+  elastic: Elastic
+  epicgames: Epic Games
+  esri: Esri
+  ethoslife: Ethos Life
+  everlane: Everlane
+  expel: Expel
+  faire: Faire
+  fanduel: FanDuel
+  fastly: Fastly
+  figma: Figma
+  fireblocks: Fireblocks
+  fivetran: Fivetran
+  flatironhealth: Flatiron Health
+  flexport: Flexport
+  flowtraders: Flow Traders
+  formlabs: Formlabs
+  fourkites: FourKites
+  galaxydigitalservices: Galaxy
+  gemini: Gemini
+  ginkgobioworks: Ginkgo Bioworks
+  gitlab: GitLab
+  glossier: Glossier
+  gocardless: GoCardless
+  gongio: Gong
+  grafanalabs: Grafana Labs
+  groww: Groww
+  gusto: Gusto
+  harrys: "Harry's"
+  hippo70: Hippo Insurance
+  huntress: Huntress Labs
+  imc: IMC
+  inflectionai: Inflection AI
+  instacart: Instacart
+  intercom: Intercom
+  intersystems: InterSystems
+  janestreet: Jane Street
+  jfrog: JFrog
+  jumptrading: Jump Trading
+  justworks: Justworks
+  keepersecurity: Keeper Security
+  khanacademy: Khan Academy
+  klaviyo: Klaviyo
+  komodohealth: Komodo Health
+  lattice: Lattice
+  launchdarkly: LaunchDarkly
+  lucidmotors: Lucid Motors
+  lucidsoftware: Lucid Software
+  lyft: Lyft
+  markforged: Markforged
+  mattermost: Mattermost
+  mixpanel: Mixpanel
+  modernhealth: Modern Health
+  mongodb: MongoDB
+  monzo: Monzo
+  mozilla: Mozilla
+  n26: N26
+  netlify: Netlify
+  netskope: Netskope
+  newrelic: New Relic
+  nextdoor: Nextdoor
+  nextinsurance66: ERGO NEXT Insurance
+  ngrokinc: ngrok
+  nuro: Nuro
+  okta: Okta
+  omadahealth: Omada Health
+  oscar: Oscar Health
+  otter: Otter
+  oura: ŌURA
+  pagerduty: PagerDuty
+  pathai: PathAI
+  payoneer: Payoneer
+  peloton: Peloton
+  pendo: Pendo
+  pinterest: Pinterest
+  planetlabs: Planet
+  planetscale: PlanetScale
+  point72: Point72
+  postscript: Postscript
+  prizepicks: PrizePicks
+  project44: project44
+  pubmatic: PubMatic
+  purestorage: Everpure
+  recursionpharmaceuticals: Recursion
+  reddit: Reddit
+  relativity: Relativity Space
+  riotgames: Riot Games
+  ripple: Ripple
+  robinhood: Robinhood
+  roblox: Roblox
+  rocketlab: Rocket Lab
+  roku: Roku
+  rubrik: Rubrik
+  salesloft: Salesloft
+  sambanovasystems: SambaNova
+  samsara: Samsara
+  scaleai: Scale AI
+  seatgeek: SeatGeek
+  sendbird: Sendbird
+  sentinellabs: SentinelOne
+  sigmacomputing: Sigma Computing
+  simplisafe: SimpliSafe
+  singlestore: SingleStore
+  smartsheet: Smartsheet
+  snorkelai: Snorkel AI
+  sofi: SoFi
+  sourcegraph91: Sourcegraph
+  spacex: SpaceX
+  speechify: Speechify
+  squarespace: Squarespace
+  stabilityai: Stability AI
+  starburst: Starburst
+  stitchfix: Stitch Fix
+  stockx: StockX
+  storyblok: Storyblok
+  stripe: Stripe
+  stubhubinc: StubHub
+  sumologic: Sumo Logic
+  sumup: SumUp
+  sweetgreen: sweetgreen
+  taboola: Taboola
+  tailscale: Tailscale
+  talkspace: Talkspace
+  tanium: Tanium
+  thetradedesk: The Trade Desk
+  tide: Tide
+  toast: Toast
+  towerresearchcapital: Tower Research Capital
+  tripadvisor: Tripadvisor
+  trustpilot: Trustpilot
+  tubi: Tubi
+  tulip: Tulip Interfaces
+  twilio: Twilio
+  twitch: Twitch
+  typeform: Typeform
+  upstart: Upstart
+  veeamsoftware: Veeam Software
+  veracyte: Veracyte
+  vercel: Vercel
+  verkada: Verkada
+  via: Via
+  virtu: Virtu Financial
+  voxmedia: Vox Media Group
+  vts: VTS
+  waymo: Waymo
+  wikimedia: Wikimedia Foundation
+  wise: Wise
+  wizinc: Wiz
+  wolt: Wolt
+  workato: Workato
+  worldquant: WorldQuant
+  wrike: Wrike
+  yext: Yext
+  yotpo: Yotpo
+  yugabyte: Yugabyte
+  zoominfo: ZoomInfo
+  zscaler: Zscaler
+
+lever:
+  "100ms":
+  "15five":
+  "1inch":
+  "2A":
+  "2os":
+  "32Co":
+  "360learning":
+  "4front":
+  "4SIGHTSupplyChain":
+  "5amventures":
+  "90seconds":
+  ableserve:
+  abovelending:
+  Academy:
+  acceldata: Acceldata
+  accesssoftek:
+  AccompanyHealth:
+  accurate:
+  acds:
+  achievers:
+  acord:
+  actian:
+  actionlife:
+  activecampaign: ActiveCampaign
+  actriv:
+  acumenllc:
+  additionwealth:
+  adhoclabs:
+  adidevelopments:
+  adora:
+  advancedagrilytics:
+  adverum:
+  advocate:
+  ae-2:
+  aeratechnology:
+  aerispartners.com:
+  aero:
+  aerostrat:
+  aethoshotels:
+  aeva:
+  AfarMedia:
+  afero:
+  agatesoftware:
+  Agerpoint:
+  agicap:
+  agile-defense:
+  agiloft:
+  agtonomy:
+  ahschc:
+  aicrete:
+  aifi:
+  AIFund:
+  aigen:
+  aipconnect:
+  airalo:
+  airdna:
+  airslate:
+  airtm:
+  aisafety:
+  aiwyn:
+  aizon:
+  ajax:
+  ajccanada:
+  AkashNetwork:
+  aldar:
+  alector:
+  aledade:
+  aleph:
+  alertus:
+  algorex:
+  alice-bob:
+  alifsemi:
+  Alignable:
+  alignment.org:
+  alimentiv-2:
+  all.health:
+  Allata:
+  allears-vet:
+  allegiantair:
+  alliedreit:
+  alloy:
+  alltrails:
+  alluxio:
+  alpinestars:
+  altaml:
+  altarum:
+  alveotechnologies:
+  amanotes:
+  amberelectric:
+  ambergroup:
+  ambirobotics:
+  americaatwork:
+  americantall:
+  AMIRI:
+  amityfdn:
+  ampd-energy:
+  ampeco-global:
+  amsty:
+  amtengineering:
+  ana-corp:
+  anagramsecurity:
+  analyticpartners:
+  anavationllc:
+  anchorage: Anchorage
+  andersencorp:
+  andersgroup:
+  angellist:
+  animocabrands:
+  anomali:
+  anotherco:
+  ans:
+  ansatzcapital:
+  anybotics:
+  apax:
+  aperturehealth:
+  apex-ai:
+  apexaba:
+  apexpi:
+  apolloagriculture:
+  apolloresearch:
+  appcues-2:
+  appen:
+  appen-2:
+  appfollow:
+  applydigital:
+  appnation:
+  appsamurai:
+  appzen:
+  Aprio:
+  aqemia.com:
+  aquabyte:
+  arable:
+  aragon:
+  arbitalhealth:
+  arbitrumfoundation:
+  Arbol:
+  arcadia: Arcadia
+  arcadiascience:
+  archivecom:
+  arcteryx.com:
+  arootah:
+  arraylabs.io:
+  arrivelogistics:
+  arsenalbio:
+  arsiem:
+  artbio:
+  artera:
+  artera-2:
+  articulate:
+  artifactuprising.com:
+  arundellodge:
+  asapp-2:
+  ashoka:
+  askfavor:
+  assist-world:
+  assurance:
+  astrus:
+  ataccama:
+  atavistik-bio:
+  athletetoathlete:
+  atmosera:
+  atomcomputing:
+  atomi:
+  attabotics:
+  audinate:
+  AugustBioservices:
+  aurora-dev:
+  authentic8:
+  Autify:
+  autofi:
+  automatiq:
+  auw:
+  avalanchestudios:
+  avalerehealth:
+  avante:
+  aventon:
+  avero:
+  avertium:
+  aviahealth:
+  avioconsulting:
+  AviveSolutions:
+  aviyatech:
+  Ayr:
+  azul:
+  backerkit:
+  badgermapping:
+  bamko:
+  bannerbank:
+  baoinc:
+  base-flowa:
+  baselane:
+  basis:
+  bazaarvoice:
+  BDG:
+  Beamy:
+  bearflagrobotics:
+  beautybarrage:
+  beaverprocess:
+  bedrockenergy:
+  bee-talents:
+  beedie:
+  beegreen:
+  BeemEnergy:
+  beghouconsulting:
+  bekk:
+  belkins:
+  bellese:
+  bellotalabs:
+  belvederetrading: Belvedere Trading
+  benchsci:
+  bentoboxent:
+  bespokepost:
+  BestEgg:
+  betr:
+  Betstamp:
+  beyondcloudconsulting:
+  bfsaul:
+  bfsaulhotels:
+  bhg-inc:
+  bhhc:
+  bhvr:
+  bigblue:
+  biggie:
+  bighealth:
+  binance: Binance
+  bioagilytix:
+  biobus.org:
+  biodigital:
+  biointellisense:
+  bis:
+  bisnow:
+  bizlibrary:
+  bkln:
+  blablacar: BlaBlaCar
+  Black-White-Zebra:
+  blackbirdinteractive:
+  BlackCloak:
+  blencorp:
+  blinkux:
+  blinq:
+  bloom:
+  bloomon:
+  bloomwellcare:
+  blox-route:
+  blue:
+  bluebottlecoffee:
+  bluecatnetworks:
+  bluecoding:
+  blueengine:
+  blueland:
+  bluelightconsulting: Blue Light Consulting
+  bluerocktx:
+  bluesight:
+  bogaardgroup:
+  bolster:
+  boltjobs:
+  bonedry:
+  bonsaileadershipgroup:
+  bosonai:
+  Bosta:
+  boston-materials:
+  bounteous:
+  boxbot:
+  boxlunch:
+  bpmcpa:
+  brafton:
+  brainchildbio:
+  brainstorminc:
+  braviantholdings:
+  BreakwaterTech:
+  brevo:
+  bricknetworks:
+  bridge2rwanda:
+  brighte:
+  brightedge:
+  brightmachines:
+  brightonjones:
+  brilliant:
+  brillio-2:
+  brindleyengineering:
+  britecore:
+  brooksrunning:
+  brotherhoodcrusade:
+  btsbioenergy:
+  BTSE:
+  buckmason:
+  bumbleinc:
+  buoysoftware:
+  burga:
+  Burro:
+  BusaraCenter:
+  businesswire:
+  ButterPayments:
+  buyboxexperts:
+  bv:
+  c12qe:
+  cabonorte:
+  cagents:
+  calentipartners.com:
+  caliza-financial-technologies:
+  callan:
+  cambiumnetworks:
+  campusworksinc:
+  canarytechnologies:
+  candlinspection:
+  canimmunize:
+  canvasmedical:
+  canvasww:
+  capital:
+  capitalsolutionsgroup:
+  capricor:
+  captivateiq:
+  carboncapture:
+  cardiologs:
+  cardiosense:
+  careernowbrands:
+  careology:
+  carewest:
+  cargo-partner:
+  carlyriangroup:
+  cartrawler:
+  carusoaffiliated:
+  cascade-climate:
+  caseware:
+  caslservice:
+  catalate:
+  catalist:
+  catalyze:
+  Catbird:
+  catlabs:
+  cbtnuggets:
+  cdcfoundation:
+  cef:
+  celaralabs:
+  celestia:
+  cellares:
+  centerlinebiomedical.com:
+  centrifuge:
+  cents:
+  centuria:
+  certifyos:
+  certik: CertiK
+  CesiumAstro:
+  cfgi:
+  cfsenergy:
+  cgsfederal:
+  ChamberofProgress:
+  chargelab-inc:
+  chargezoom:
+  charitywater:
+  charmindustrial:
+  charter-impact:
+  cheerz:
+  cherre:
+  chestnutcarbon:
+  chironhealth:
+  chownow:
+  churchatthepark:
+  ciandt:
+  cic:
+  ciceksepeti:
+  cimgroup:
+  cin7:
+  circadiahealth:
+  circlepharma:
+  cirquedusoleil:
+  civitech:
+  Civitta:
+  clarifyhealth:
+  cleanspark:
+  clearcapital:
+  clearedge:
+  Clearer:
+  clearpoint:
+  clerky:
+  clicktime:
+  climate-collaborative:
+  ClinicalHealthNetworkForTransformation:
+  cloaked-app:
+  cloudinary:
+  clovirtualfashion:
+  Clozd:
+  cmgx:
+  cnmllp:
+  coalfire:
+  coatesgroup:
+  cobaltrobotics:
+  cocollective:
+  Coda:
+  coderpad:
+  codeway:
+  Cofactr:
+  cogentanalytics:
+  cogility:
+  coingecko:
+  coinmarketcap:
+  coins:
+  colibrigroup:
+  collabora:
+  collate:
+  CollectlyInc:
+  coloradocoalition:
+  COLORSWorldwide:
+  commencis:
+  commoncause:
+  commonfuture:
+  commonlit:
+  communityactionhouse:
+  companial:
+  compassx:
+  Complex:
+  comply:
+  componentrepairtechnologies:
+  compstak:
+  computercare:
+  concurrency:
+  connexiatelerad:
+  connext-network:
+  contentsquare: Contentsquare
+  continuumglobal:
+  controlup:
+  Convai-technologies-inc:
+  convelio:
+  convergentresearch:
+  conversica:
+  copia:
+  corbalt:
+  CordTechnologies:
+  corebts:
+  coupa: Coupa
+  court-avenue:
+  cprime:
+  craftwater:
+  creatordeck:
+  cred: CRED
+  Credo:
+  crestoperations:
+  crgo:
+  crosscountry-consulting:
+  crossfit:
+  crosslaketech:
+  crossvale:
+  crowdriff:
+  crowworks:
+  crumbl:
+  cruxocm:
+  crypto:
+  crytek:
+  cscgeneration-2:
+  csit:
+  cti-md:
+  cubegroup:
+  culdesac:
+  cullinanoncology:
+  cuningham:
+  curai:
+  curri:
+  cx2:
+  cxnpl:
+  cxtsoftware:
+  cyara:
+  cyberonesecurity:
+  cybourn:
+  cyderes:
+  CYE:
+  cygn:
+  cyngn:
+  d-fendsolutions:
+  dabsinc:
+  dadavidson:
+  dailywire:
+  daniels-sharpsmart:
+  danti.ai:
+  daos-hub:
+  datalabusa:
+  dataroid:
+  dayblinkconsulting:
+  dealerware:
+  Decentraland:
+  decilegroup:
+  deepgenomics:
+  DeepJudge:
+  deepsky:
+  deleteme:
+  delfidiagnostics:
+  deliverect:
+  deltaairportconsultants:
+  deltasands:
+  demiurgestudios:
+  deputy:
+  desbytech:
+  despegar:
+  destinationknot:
+  deuna:
+  devcycle:
+  developintelligence:
+  dexcarehealth:
+  dexterity:
+  dga:
+  dialogdesign:
+  diamondfoundry:
+  didomi:
+  digital-matter:
+  digitalmediamanagement:
+  dijital-team-pty-ltd:
+  Dioxycle:
+  disher:
+  disqo:
+  distru:
+  diversified-automation:
+  DiversifiedRadiology:
+  dlocal:
+  dnagenotek:
+  dnb:
+  dng:
+  dnllc:
+  dnwest:
+  docebo:
+  doctrine:
+  dodmg:
+  dollskill:
+  doola:
+  doonails:
+  doranjones:
+  doubledown:
+  doxel:
+  dozee:
+  dreamgames:
+  dreamgolf:
+  drivemode:
+  drivetrain:
+  dronedeploy:
+  dsi:
+  duetti:
+  duffel:
+  dulcedo:
+  dutch:
+  dwolla:
+  dynamiccatholic:
+  dzen:
+  earthspecies:
+  eastern-communications:
+  easyagile:
+  easypost-2:
+  easystreetcap:
+  ecldc:
+  economicmodeling:
+  econstruct:
+  ecosystem:
+  edacious:
+  edera:
+  edgeofs:
+  editorialist:
+  edpuzzle:
+  educative:
+  egen:
+  egenesisbio:
+  ekimetrics:
+  ekohealth:
+  electricmind:
+  ElectrifiedThermalSolutions:
+  eleks:
+  eleostech:
+  elfbeauty:
+  eliyan:
+  ellevationeducation:
+  elroyair:
+  elty:
+  emburse:
+  emergence:
+  emersoncollective:
+  emersonhc:
+  Emesent:
+  emilabs:
+  emilyslist:
+  emma-sleep:
+  empassion.com:
+  empiricotx:
+  employ: Employ
+  empowerly:
+  enable:
+  enablecomp:
+  EnaraHealth:
+  encore-renewable-energy:
+  endpointclinical:
+  endpointclosing:
+  energeticcapital:
+  energy-by-5:
+  energyrecovery:
+  EnergyVault:
+  engine:
+  engine-ventures:
+  entefy:
+  enter-rcm-llc:
+  entrata: Entrata
+  envato-2:
+  epifi:
+  epsilon3:
+  eqbank:
+  equativ:
+  equitasacademy:
+  er-meds:
+  erg:
+  erpsuccesspartners:
+  esalen:
+  espace:
+  esper:
+  esrtreit:
+  estenda:
+  eternal:
+  ethena:
+  ethree:
+  Eve:
+  everbridge:
+  evergreenstrategygroup:
+  everlywell:
+  evidentid:
+  evr:
+  evrealty-us:
+  exowatt:
+  explodingkittens:
+  expressable:
+  extremenetworks: Extreme Networks
+  extropic:
+  exygy:
+  EY-PS:
+  fabertechnologies:
+  factor:
+  Fairmat:
+  FairTradeRealEstate:
+  falcon:
+  fampay:
+  fanatee:
+  fantasy:
+  Farcast:
+  farfetch: Farfetch
+  fatetherapeutics:
+  Fathom5:
+  fehrandpeers:
+  feldinc:
+  femalefounders-fund:
+  fevo:
+  fi:
+  field-ai:
+  fieldnation:
+  figfinancial:
+  filevine:
+  finch:
+  find:
+  findem:
+  findhelp:
+  findigs:
+  finix: Finix
+  finn:
+  finquery:
+  fintual:
+  fireflyon:
+  firemon:
+  fireworkhq:
+  firstup:
+  fiscalnote:
+  fitzmark:
+  FixGroup:
+  fixinssoulkitchen:
+  FlareTherapeutics:
+  flashapp:
+  Flex:
+  Fliff:
+  flipster:
+  floqast: FloQast
+  florence:
+  flowlife:
+  flux-mobility:
+  fluxergy-2:
+  flynncompanies:
+  Flytographer:
+  fond:
+  foodsmart:
+  foodstuffs:
+  forbrightbank:
+  form:
+  forourfuturefund:
+  foth:
+  foundation-llm-technologies:
+  founderscard:
+  foxitsoftware:
+  fp:
+  freebalance.com:
+  freedompay:
+  freedomprep:
+  freedomsolarpower:
+  freiheit-2:
+  frontify:
+  fuellabs:
+  fulcrumpro:
+  fullscript: Fullscript
+  fullyvested:
+  fundrise:
+  funxyz:
+  futurenow:
+  futureof-life:
+  fwgsolutions:
+  gagezero:
+  galatea-associates:
+  galepartners:
+  galvanick:
+  Gantri:
+  gate:
+  gatorbio:
+  gauntlet:
+  gausslabs:
+  genbio:
+  genesis:
+  geocomply-2:
+  gess:
+  getcircuit:
+  getcollaborative:
+  getdeardoc:
+  getdimension:
+  getduranta:
+  getlabs:
+  getmaple:
+  getmidas:
+  getpoint:
+  getsquire:
+  gettyimages:
+  getwingapp:
+  ghcorps:
+  ghj:
+  ghsmartjobs:
+  giddyup:
+  girlswhocode:
+  glass-health-inc:
+  glide:
+  globalstrategygroup:
+  glow.co:
+  glsllc:
+  gluegroups:
+  gmo:
+  go-cloudforce:
+  goalbookapp-2:
+  gocatalant:
+  Gogolook:
+  gohighlevel: HighLevel
+  gojob:
+  gomaterials:
+  gonetspeed:
+  good-party:
+  goodamerican:
+  goodeggs:
+  goodleap:
+  goodwatercap:
+  gopuff: Gopuff
+  gordian-bio:
+  gorh:
+  gostudion:
+  goswift:
+  GoToGroup:
+  gouconnect:
+  gr0:
+  grailbio:
+  grand:
+  gravisrobotics:
+  graylog:
+  great-gray-group:
+  greenlight: Greenlight
+  Grid:
+  gridware:
+  grizzly.co:
+  guidestareldercare:
+  GurobiOptimization:
+  gursey:
+  gushwork:
+  gynger:
+  h1:
+  halosbodycams:
+  handoff:
+  hannaandersson:
+  happyco:
+  happyhiller:
+  harmonicdesign:
+  harrisonst:
+  hashtagpaid:
+  hasi:
+  hatchit:
+  havenparkcommunities:
+  hawaiianhost:
+  hawkemedia:
+  hcvt:
+  HDVI:
+  headlight.health:
+  headroyce:
+  healthcare:
+  healx:
+  heard:
+  heartbeathealth:
+  heetch:
+  hellonanny:
+  hermeus: Hermeus
+  hevodata: Hevo Data
+  hexa:
+  heyjane:
+  heyrowan:
+  hgen:
+  hhaexchange:
+  highbarhealth:
+  highlandfleets-2:
+  highspot:
+  hightechhigh:
+  hihello:
+  hint:
+  hive:
+  Hively:
+  Hivemapper:
+  hivemind-capital:
+  holloway:
+  honeybeerobotics:
+  honkforhelp:
+  hopelab:
+  hopeservices:
+  hophr:
+  hottopic:
+  houzz: Houzz
+  HowGood:
+  Huckleberrylabs:
+  humanetech:
+  humata:
+  hush:
+  Hydrow:
+  hypebeast:
+  Hyperlane:
+  iCodde:
+  idealistconsulting:
+  ideasunited:
+  idt:
+  ifeel:
+  ifm-us:
+  iheartjane:
+  ilek.fr:
+  illumination:
+  illumix:
+  imagexmedia:
+  imentor:
+  immiland-canada-inc:
+  immuta:
+  immutable:
+  imo-online:
+  impossiblecloud:
+  includedhealth: Included Health
+  incompasshealth:
+  incorta:
+  inductivehealth:
+  induprotx.com:
+  infinit:
+  inflowfed:
+  influ2:
+  influur:
+  infraservices:
+  inkitt:
+  innablr:
+  innocraft:
+  innovativesol-2:
+  inpay-2:
+  insify:
+  InsightM:
+  insomniacdesign:
+  insomniacookies:
+  InstituteforProteinInnovation:
+  instrument:
+  Instrumentl:
+  integrabeauty:
+  integrate:
+  integrators.cz:
+  intenseye:
+  InteriorMarketingGroup:
+  intersect:
+  intrafi:
+  intrepidcollegeprep:
+  intropic:
+  investorflow:
+  invinity:
+  ion: ION
+  IPHI:
+  ippon:
+  ircagroup:
+  isee:
+  ispace-inc:
+  istaridigital.ai:
+  ivo:
+  iyzico:
+  jamcity: Jam City
+  januaryinc:
+  januxrx:
+  jaspertx:
+  jetsetpilates:
+  jetsupport:
+  jito:
+  jito.wtf:
+  jitxinc:
+  jmawireless:
+  jmi:
+  jobandtalent:
+  jobscan-2:
+  joelefrank:
+  jointopo:
+  joltcharge:
+  joshstoysandgames:
+  JourneyClinical:
+  joycharter:
+  jumpcloud: JumpCloud
+  juneshine:
+  jupiterintel:
+  jushico:
+  justwatch:
+  jvs-boston:
+  kabam:
+  kapta-space:
+  kapwing:
+  kariusdx:
+  karmacheck:
+  kasada:
+  kasheesh:
+  kavak: Kavak
+  kcasbio:
+  keboola:
+  keepsafe:
+  KeloniaTX:
+  kenko:
+  kepler:
+  Ketch:
+  keyloop:
+  kgroupcompanies:
+  Kibeam:
+  kickmaker:
+  kimiatherapeutics:
+  kingfish-company:
+  KingfishGroup:
+  kinsta:
+  kippsocal:
+  kira-learning.com:
+  kitmanlabs:
+  kitware:
+  kivaconfections:
+  klearnow:
+  knix:
+  knrtherapy:
+  koalahealth:
+  kobie:
+  kochava:
+  kolibrigames:
+  kontakt:
+  korrobio:
+  kotm:
+  kovalee.app:
+  kpaonline:
+  kpler:
+  kpmgnz:
+  kraken123:
+  kruzeconsulting:
+  kubra:
+  kwanso:
+  kyivstar:
+  Kyverna:
+  labelbox:
+  ladders:
+  lalamove:
+  laminarprojects:
+  lamudi:
+  landmarkbio:
+  lansingschools:
+  larian:
+  last-energy:
+  latitudeinc:
+  launchhousing:
+  launchsquad:
+  lavictoria:
+  layup:
+  lcbcchurch:
+  leantaas:
+  legacyrestorationllc:
+  Legend:
+  lendbuzz:
+  lessen:
+  levelai: Level AI
+  levelup:
+  lexeotx:
+  liatrio:
+  life:
+  lifeforce:
+  lifestance:
+  lightedge:
+  lightship:
+  Lillio:
+  limitbreak:
+  lindblad-expeditions:
+  lionheartkid:
+  lirvanalabs:
+  littlesprouts:
+  livingcarbon:
+  loadsmart:
+  lochgroup:
+  lodgify:
+  loftorbital:
+  logically:
+  logrocket: LogRocket
+  logz:
+  longtail-ai:
+  longwall:
+  loopreturns:
+  lovepop:
+  lrdgonline:
+  lsa-hr:
+  lsaweb:
+  ltaresearch:
+  lucasmuseum:
+  lucidworks:
+  lumafield:
+  Lumary:
+  luminary-labs:
+  LuminDigital:
+  lumiq-learn:
+  lumotive:
+  lunaphysicaltherapy:
+  luumlash:
+  luxurypresence:
+  lvs1:
+  lwolf:
+  LyciaTherapeutics:
+  lyraclinical:
+  LyraCollective:
+  lyrahealth:
+  lyterian:
+  m33growth:
+  mable:
+  MachinaLabs:
+  macquarietechnologygroup:
+  mactores:
+  madhappy:
+  magicalbeginningslc:
+  magnetforensics:
+  magnify:
+  magnopus:
+  mahmee:
+  mainspringenergy:
+  make-rain:
+  makpar:
+  malbongolf:
+  malt: Malt
+  mamamoney:
+  mammothbiosci:
+  manaycpa.com:
+  mangolanguage:
+  manifestmedex:
+  mantisinnovation:
+  maple-finance:
+  maquettevirtuelle:
+  marcopolo:
+  marcusgrahamproject:
+  marcusmillichap:
+  margo-group:
+  margueritecaseyfoundation:
+  marigoldhealth:
+  marketcircle:
+  marketer-hire:
+  marshallreddick:
+  mashgin:
+  massive-rocket:
+  massschoolbuildings:
+  masterborn-2:
+  masterycharter:
+  MastReforestation:
+  matchgroup: Match Group
+  matillion:
+  matterworks:
+  max-retail:
+  maxmind:
+  MBRDNA:
+  mcaconnect:
+  mcchrystalgroup:
+  mcgovern:
+  mechanicalorchard:
+  medcarepediatric:
+  Medchart:
+  medi.ci:
+  Mediafly:
+  mediagenix:
+  medical-outsourcing-solutions:
+  medrhythms:
+  meds:
+  meesho: Meesho
+  meetalbert:
+  meetingtomorrow:
+  megaport:
+  meili:
+  mendix:
+  menta:
+  merklescience:
+  merlinlabs:
+  metabase: Metabase
+  metasite:
+  metawealth:
+  metergysolutions:
+  metr:
+  mhnchicago:
+  microventures:
+  microvision:
+  milhouseinc:
+  milltownpartners:
+  milocredit:
+  mindbloom:
+  mindtickle: Mindtickle
+  minesense:
+  minted:
+  mirego:
+  missiongraduates:
+  MissionWired:
+  mistplay:
+  mit:
+  miteksystems-2:
+  mixlab:
+  ml4t:
+  mobile-action:
+  modeln:
+  modernanimal:
+  ModernIntelligence:
+  modernlife:
+  Modjo:
+  modulate:
+  moka.care:
+  moltenindustries:
+  momsmeals:
+  moneyboxapp:
+  moo:
+  moonpay:
+  moonpig:
+  moonsong-labs:
+  morningbrew:
+  mosaic-2:
+  MOstudio:
+  mothernewyork:
+  motifsystems:
+  mrss:
+  mti-inc:
+  mtspartners:
+  mujininc:
+  mulberry:
+  mulliganfunding:
+  multiplylabs:
+  murgadoautomotive:
+  musixmatch:
+  muttdata:
+  myob-2:
+  myodetox:
+  myollie:
+  mypassglobal:
+  myPlaceHealth:
+  mythic-ai.com:
+  mytos:
+  myvessel:
+  myvest:
+  nahc:
+  nainnorcal:
+  nasafcu:
+  nava:
+  nclusioninc:
+  neighbor:
+  neon: Neon
+  neowiz:
+  Nestig:
+  netlight:
+  netomi:
+  netvirta:
+  neuron7:
+  nevados:
+  newton:
+  newwestern:
+  newwesterncorporate:
+  newzealandtradeandenterprise:
+  next-decade:
+  next-health:
+  nextech:
+  nexuse-group:
+  nfq:
+  niagenbioscience:
+  nibiru:
+  nielsen:
+  nimblerx:
+  nimbletalent:
+  nimbus:
+  ninjavan: Ninja Van
+  nitra:
+  nium: Nium
+  NJStateOfficeofInnovation:
+  noblereach:
+  nobody:
+  nobullproject:
+  NoibuTechnologies:
+  nolapublicschools:
+  nomadmktg:
+  Nomagic:
+  nomihealth:
+  nominal:
+  noodle:
+  Notabene:
+  novaspace:
+  novir:
+  novosfiber:
+  npowermedicine:
+  numeris:
+  nuuds:
+  NuvoAir:
+  o-p-e-n:
+  objective:
+  obol-tech:
+  observablehq:
+  obsglobal:
+  oci:
+  ockam:
+  octoenergy:
+  odaseva:
+  oddin:
+  offchainlabs: Offchain Labs
+  ogury:
+  okendo:
+  oktopost:
+  oleria-security:
+  olo: Olo
+  omnidesigntech:
+  omnidian:
+  omnisend:
+  onceuponafarm:
+  Onehouse:
+  oneimpression:
+  oomnitza:
+  oowlish:
+  OpenPayd:
+  openx:
+  optionmetrics:
+  Opus1:
+  orbaerospace:
+  orcabiosystems:
+  orijin:
+  osaro:
+  osedea:
+  Osmind:
+  OstealTherapeutics:
+  otilumionics:
+  ou-education-services:
+  our-place:
+  outcomesai:
+  outlast:
+  outpacebio:
+  outreach: Outreach
+  outsight:
+  outsourcedstaff:
+  overops-IL:
+  p3vetpartners:
+  PacerPro:
+  pachama:
+  pacific-environment:
+  pacificoenergy:
+  pacificquest:
+  packagex:
+  Packmatic:
+  padsplit:
+  palantir: Palantir
+  panopto:
+  pansns:
+  paralleldomain:
+  parallelwireless:
+  paramedicservices:
+  paramobility:
+  parnalllaw:
+  patch:
+  patchmypc:
+  pathpoint:
+  pattern:
+  payabli:
+  payjoy:
+  paytm: Paytm
+  paytmpayments:
+  payugpo:
+  pditechnologies:
+  peakgames:
+  peerspace: Peerspace
+  pelmorex:
+  pendulum:
+  pentagrp:
+  penumbrainc:
+  people-ai:
+  peoplegrove:
+  perennial:
+  perforce:
+  perrknight:
+  pexa:
+  PhoenixTailings:
+  pibenchmark:
+  piccollage:
+  picklerobot:
+  picktrace:
+  picus:
+  pigment: Pigment
+  pillarbiosciences:
+  pingwind:
+  pinkoi:
+  pioneer-services:
+  pip:
+  pipedrive:
+  piplabs:
+  pison:
+  pivotal:
+  pivotenergy:
+  placemakr:
+  placeshowroom.com:
+  planettechnologies:
+  planned:
+  planner5d:
+  playco:
+  playplay:
+  plenti:
+  plexus:
+  plume: Plume
+  plus-2:
+  plusgrade:
+  pmaconsultants:
+  pmdsoft:
+  PocketHealth:
+  pointb:
+  pointclickcare: PointClickCare
+  poki:
+  policyme:
+  polleverywhere:
+  popsockets:
+  portagepointpartners:
+  portcast:
+  porter:
+  portpro:
+  postera:
+  Potloc:
+  powdevs:
+  pp-la:
+  PPA:
+  ppaz:
+  ppcentralcoast:
+  ppcw:
+  ppfa:
+  ppgnnj:
+  ppgny:
+  ppgreatplains:
+  ppil:
+  ppkeystone:
+  pplm:
+  ppmd:
+  ppmi:
+  ppmontana:
+  ppncny:
+  ppnne:
+  ppnorcal:
+  pppsgv:
+  pprm:
+  ppro:
+  ppsat:
+  ppse:
+  ppsne:
+  ppsp:
+  ppswo:
+  ppwi:
+  precede:
+  prefixbox:
+  prelim:
+  Premia:
+  premiertruck:
+  prestolabs:
+  Pretto:
+  prilenia:
+  primebuild:
+  primee:
+  primeexecutiveoffice:
+  princeton10:
+  prismic:
+  prizeout:
+  procreate:
+  productable:
+  productventures:
+  profoundresearch:
+  project-healthy-minds:
+  projectkittyhawk:
+  prolific-machines:
+  promenade:
+  promesaacademy:
+  prometheanworld:
+  prominentedge:
+  promiserobotics:
+  proof:
+  propellerhead:
+  propelsoftware:
+  proper:
+  prophethomes:
+  prosper:
+  protectenvironmental:
+  protective:
+  protolabs:
+  protrials:
+  provectus:
+  provi:
+  proxima:
+  proximafusion:
+  pryon:
+  psintegrated:
+  psivant:
+  pt78:
+  purchasingplatform:
+  purple-technology:
+  purplelandmgmt:
+  pushpress:
+  q-ctrl:
+  qbio:
+  qloo:
+  qonto:
+  Qover:
+  qsic:
+  qualdoc:
+  qualysoft:
+  quandri:
+  quantcast:
+  quantco-:
+  quantlane:
+  quantummetric:
+  QuantumWorkplace:
+  quartzy:
+  quenchwater:
+  questanalytics:
+  quilted-health:
+  quincyinst:
+  qvest.us:
+  qwello.eu:
+  rackspace:
+  radformation:
+  rai:
+  railroad19:
+  raine:
+  rainfocus:
+  ramenvr:
+  rangeenergy:
+  ranger:
+  rapidai:
+  rapidmicrobio:
+  RaptStudio:
+  raya:
+  rbanw:
+  reach.industries:
+  reachpower:
+  realworklabs:
+  recast-software:
+  recess:
+  recognisebank:
+  recordpoint:
+  redbee:
+  redcanyonsoftware:
+  reddogmedia:
+  redhorsecorp:
+  redi.health:
+  redoxengine:
+  redsox:
+  redwoodcu:
+  redwoodstrategygroup:
+  reekon-tools:
+  refed:
+  Regard:
+  regenxbio:
+  relay-commerce:
+  relayrobotics.com:
+  reliable:
+  remedyproductstudio:
+  remofirst:
+  renegade:
+  renofi:
+  replate:
+  reply:
+  representus:
+  repurposeglobal:
+  researchgate:
+  researchinnovations.com:
+  resiliencelab:
+  resilinc:
+  restaurant365:
+  retro:
+  revealtech:
+  revefi:
+  revenueanalytics:
+  revinate:
+  reviverx:
+  rewaatech:
+  rezolutebio:
+  rezotx:
+  rfa-2:
+  rgi:
+  rhombus-systems:
+  richards-services:
+  richards-supply:
+  rideonewheel:
+  ridezum:
+  Ridwell:
+  rigetti: Rigetti
+  rightformula:
+  rightsideup:
+  riocan:
+  RiptideTech:
+  rise:
+  riverdale:
+  rivr:
+  rld-foundation:
+  ro: Ro
+  roadrunner-studios:
+  robbinsrecruiting:
+  robust-ai:
+  rocketcommunications:
+  rocketpartners:
+  rocketship:
+  ROH:
+  roico:
+  ronaldjamesgroup:
+  roofstacks:
+  rookcoffee:
+  roshalimaging:
+  RouteThis:
+  rover: Rover
+  rovio-2:
+  roy-cooper:
+  royalambulance:
+  runwaysafe:
+  rws:
+  rylo:
+  RyzLabs:
+  safe:
+  safran-ai:
+  saga-xyz:
+  sait:
+  salesmsg:
+  salvohealth:
+  sambatv:
+  sanabenefits:
+  sandboxvr:
+  sapiosciences:
+  sar:
+  satoricapital:
+  Sauce:
+  saviynt: Saviynt
+  scale3c:
+  ScaleBio:
+  ScaleMicrogridSolutions:
+  scaleway:
+  scality:
+  scanifly:
+  schmidt-entities:
+  scholarrock:
+  scholarsoffinance:
+  scottlogic:
+  sdhrconsulting:
+  seaportglobal:
+  securecodewarrior:
+  seedify-fund:
+  seerinteractive:
+  sentibio:
+  sep:
+  seranbio:
+  serigraph:
+  serotonin:
+  serv-u-success:
+  serverfarm:
+  servicerocket:
+  sesame:
+  seven-starling:
+  sfeir:
+  sfgiants:
+  sfmoma:
+  sgff.org:
+  shakacode:
+  shakudo:
+  shieldai:
+  shopback-2:
+  shopreli:
+  showcaseidx:
+  showpo-2:
+  shyftlabs:
+  sideinc:
+  siepe:
+  sierraclub:
+  sietefoods-2:
+  signal:
+  significanceinc:
+  signinsolutions:
+  sila: Sila
+  silasg:
+  silverbackstrategies:
+  SimbeRobotics:
+  simpleventures:
+  simulmedia:
+  singerlewak:
+  siteground:
+  sitetracker:
+  skillerszone:
+  skio:
+  skipscooters:
+  skyboxlabs:
+  skydance:
+  skygrid:
+  skylineconstruction:
+  skyralio:
+  skyslope:
+  skywarditsolutions:
+  skyways:
+  slangai:
+  slate:
+  smarsh:
+  smart-working-solutions:
+  smartenergy:
+  Smile.io:
+  smiledigitalhealth:
+  snaplogic:
+  snappr:
+  Snif:
+  sofarsounds:
+  softworld:
+  sogoodsoyou:
+  solarlandscape:
+  solestial:
+  solfl:
+  solidcore:
+  solopulseco:
+  solutiondesign:
+  solutionsjournalism:
+  solutuslegal:
+  sonarsource: Sonar
+  sonatype:
+  soniresources:
+  sonrai-security:
+  sophos:
+  soraschools:
+  SoundStack:
+  source:
+  SparkClimateSolutions:
+  spawglass:
+  spear:
+  spear-ai:
+  spiceai:
+  spinai:
+  spiria:
+  splend:
+  spmb:
+  spotify:
+  spreedly:
+  spreetail:
+  Sprinto:
+  sprucestreetcomp:
+  sprymethods:
+  sprypointservices:
+  spyke-games:
+  sqaservices:
+  stackedsp:
+  stackhawk:
+  standtogether:
+  stanleygroup:
+  starcompliance:
+  stardog:
+  starkbank:
+  startengine:
+  Stoic:
+  stoneridgesoftware:
+  storiogroup:
+  Storygrounds:
+  stradaeducation:
+  straighterline:
+  strongcompute:
+  StudioThree:
+  studypoint:
+  SublimeSystems:
+  sugarcrm:
+  summitmgmt-corp:
+  sundrivesolar:
+  sunrisefarms:
+  sunshinesachs:
+  sunsrce:
+  sunwatercapital:
+  super:
+  superannotate:
+  superiorexecutiveandlegalrecruiting:
+  supermove:
+  superside:
+  superstate:
+  supportkind:
+  sure:
+  surglogs:
+  surpassgames:
+  swapcard:
+  swiftconnect:
+  SwiftlySystems:
+  swile: Swile
+  swingdev:
+  swissblock:
+  swissborg:
+  swordhealth:
+  symmetryinvestments:
+  SymmetrySystems:
+  symplicity:
+  synapticure:
+  synergyecp:
+  synolotx:
+  syntax:
+  synthego:
+  syntronic:
+  sysdig: Sysdig
+  system1:
+  syw.com:
+  T6TalentPartners:
+  tact:
+  tag:
+  tagup:
+  tahoebio-ai:
+  tala: Tala
+  tallarium:
+  tdaboulder:
+  tdthornton:
+  tealbook:
+  teambuilders:
+  teamshares:
+  teamsnap:
+  technation:
+  techquarter:
+  teck-2:
+  TECLA:
+  teecom:
+  teikametrics:
+  tektome:
+  teleo:
+  telesat:
+  teller:
+  tendo:
+  teramind:
+  terawattinfrastructure:
+  Termius:
+  Terraformation:
+  terrahq:
+  terrascend:
+  terrascope:
+  tesorio:
+  tevora:
+  texas-original:
+  textnow:
+  tgsmc:
+  thalolabs:
+  the-sia-foundation:
+  thea.energy:
+  theathletic: The Athletic
+  theblacktux:
+  theblockcrypto:
+  thebouqs.com:
+  thedispatch:
+  theex:
+  thefp:
+  thehousemajoritypac:
+  theinformationlab:
+  theodo:
+  theorycraftgames:
+  thepeoplebrand:
+  thepieexecsearch:
+  therealdeal:
+  thesalesfactory:
+  thetrevorproject:
+  theurgentcompany:
+  thiga:
+  thimble:
+  thinkahead: AHEAD
+  thinkingbox:
+  third-plateau:
+  Thrackle:
+  threattec:
+  thrive-therapies:
+  thrivecausemetics:
+  thuma:
+  thunkable:
+  tildei:
+  tinybird:
+  titanelectric-ga:
+  titanwh:
+  tkda:
+  tlnt:
+  todaytixgroup:
+  toku:
+  tomjames:
+  tonkean:
+  topanga:
+  topazlabs:
+  topicalsrx:
+  toptal: Toptal
+  torchdental:
+  totalexpert:
+  totalsystech:
+  tovala:
+  tpgsi:
+  traackr:
+  trackoff:
+  tracksuit-limited:
+  tracktik:
+  tractian:
+  trailappliances:
+  tramgroup:
+  translifeline:
+  transmutex:
+  transparentpartners:
+  travertine:
+  treering:
+  trela:
+  trellis:
+  trendyol: Trendyol
+  trevipay:
+  tri:
+  triallibrary:
+  tribe-payments:
+  trility:
+  TrilogyFederal:
+  trinityhunt:
+  tripalink:
+  trivenibio:
+  true-environmental:
+  trueml:
+  trueplatform:
+  truetandem:
+  truezerotech:
+  trunkio:
+  trustarc:
+  truv:
+  tryjeeves:
+  tsmg:
+  ttecdigital:
+  ttxinc:
+  turvo:
+  tutorintelligence:
+  twingate:
+  tx-inc.com:
+  txidigital:
+  txse:
+  uaustin:
+  Ubiminds:
+  uei:
+  uft:
+  ultrahealthproviders:
+  unifyconsulting:
+  unisoninfra:
+  unitedwayla:
+  unitq:
+  unlimit:
+  unusual:
+  upguard:
+  UpMetrics:
+  uprightproject:
+  uqual:
+  USMobile:
+  uvcyber:
+  v2sa:
+  vacancies:
+  vailsys:
+  valarian:
+  valdera:
+  valdeseng:
+  valence:
+  valiantys:
+  valkyrietrading:
+  valorepartners:
+  valpeo.com:
+  vana:
+  veepee: Veepee
+  veeva: Veeva
+  velo3d:
+  vendavo:
+  venteur:
+  venusaero:
+  veo:
+  veonhq:
+  verdigris:
+  vergesense:
+  verifiable:
+  verisinsights:
+  veritasinv:
+  verkor:
+  Versana:
+  versapay:
+  verygoodsecurity:
+  vestiairecollective:
+  vesync:
+  vevo:
+  viabill:
+  viamericas:
+  viaseparations:
+  vicicollection:
+  vida:
+  vidrovr:
+  vidsy:
+  viget:
+  villa-homes:
+  viome:
+  vipdesk:
+  Virtus:
+  visby:
+  viseven:
+  visioninvest:
+  vital-software:
+  vivacitylabs:
+  vivenu:
+  vivo-care:
+  vivrelle:
+  Vizion:
+  vo2-group:
+  voleon:
+  voltai:
+  voltalabs:
+  voltus:
+  voro:
+  voterparticipation:
+  vowforgirls:
+  vrchat: VRChat
+  waabi:
+  wachter:
+  wadetrim:
+  wahed.com:
+  wahi:
+  waitwhat:
+  walkerandcompany:
+  walkerconsultants:
+  walkme:
+  WarblerLabs:
+  waremalcomb:
+  Washmen:
+  watchguard:
+  waterworks:
+  wattpad:
+  waveapps: Wave
+  wavicledata:
+  Way:
+  wc-br:
+  wealthfront: Wealthfront
+  wealthsimple:
+  weareaccord:
+  wearedream:
+  wearemeru:
+  webfx:
+  websummit:
+  weekdayworks:
+  wellfit:
+  weride: WeRide
+  WeSalute:
+  westair:
+  wgsn:
+  whereby:
+  whiterabbit:
+  whiterivertoyota:
+  whoop:
+  whymonster:
+  wilburlabs:
+  wildlight:
+  willowhealth.com:
+  willowinc:
+  winamax:
+  windfalldata:
+  windownation:
+  windowsbyrba:
+  WindsorManagement:
+  wingtra-2:
+  winnco:
+  wintermute-trading:
+  wisdomai:
+  wisecode:
+  wishpond:
+  wisr:
+  withmerlin:
+  wmg:
+  wonolo:
+  woodardcurran:
+  workingfamilies:
+  workinprogress:
+  workwave:
+  world-view-enterprises-inc.:
+  woven-by-toyota:
+  woven-planet:
+  wovenlight:
+  wpromote:
+  wr:
+  wra-ca:
+  wwprosolutions:
+  wyetechllc:
+  xby2:
+  xcimer:
+  xepelin:
+  xilis:
+  Xpansiv%20:
+  xsolla:
+  yardstick:
+  yardzen:
+  Yassir:
+  younited:
+  yuno:
+  ywcaworks:
+  z1tech:
+  Zadara:
+  zaimler:
+  Zanskar:
+  zartis:
+  zazzle:
+  zeeco:
+  Zeller:
+  zencore:
+  zeneducate:
+  zensurance: Zensurance
+  zerion:
+  zerohomes:
+  zerotier:
+  zeta: Zeta
+  zilliz:
+  zimperium:
+  zingtree:
+  zinovo:
+  zocks:
+  zoox: Zoox
+  zopa: Zopa
+  zoyi:
+  zurichinstruments:
+
+ashby:
+  "1x": "1X"
+  abridge: Abridge
+  airbyte: Airbyte
+  airwallex: Airwallex
+  alan: Alan
+  alchemy: Alchemy
+  alma: Alma
+  ambiencehealthcare: Ambience Healthcare
+  ankorstore: Ankorstore
+  antares: Antares
+  anyscale: Anyscale
+  apollo: Apollo
+  ashby: Ashby
+  attio: Attio
+  base-power: Base Power
+  baseten: Baseten
+  benchling: Benchling
+  blacksmith: Blacksmith
+  bland: Bland
+  buffer: Buffer
+  camber: Camber
+  candidhealth: Candid Health
+  cape: Cape
+  cartesia: Cartesia
+  cerebras: Cerebras
+  circle: Circle
+  clearco: Clearco
+  clerk: Clerk
+  coderabbit: CodeRabbit
+  cognition: Cognition
+  cohere: Cohere
+  column: Column
+  commure: Commure
+  crusoe: Crusoe
+  decagon: Decagon
+  deepgram: Deepgram
+  deepl: DeepL
+  deliveroo: Deliveroo
+  depot: Depot
+  docker: Docker
+  drata: Drata
+  dune: Dune
+  dust: Dust
+  e2b: E2B
+  eightsleep: Eight Sleep
+  elevenlabs: ElevenLabs
+  elliptic: Elliptic
+  etched: Etched
+  exa: Exa
+  factory: Factory
+  fathom: Fathom
+  firecrawl: Firecrawl
+  flip: Flip
+  formenergy: Form Energy
+  gamma: Gamma
+  granola: Granola
+  greptile: Greptile
+  handshake: Handshake
+  harvey: Harvey
+  headway: Headway
+  helsing: Helsing
+  hex: Hex
+  hightouch: Hightouch
+  juro: Juro
+  kalshi: Kalshi
+  kindred: Kindred
+  kit: Kit
+  ladder: Ladder
+  lambda: Lambda
+  langchain: LangChain
+  legora: Legora
+  lightdash: Lightdash
+  lightspark: Lightspark
+  linear: Linear
+  linkup: Linkup
+  livekit: LiveKit
+  llamaindex: LlamaIndex
+  lovable: Lovable
+  magic: Magic
+  matter-labs: Matter Labs
+  maven: Maven
+  mercor: Mercor
+  middesk: Middesk
+  mintlify: Mintlify
+  miro: Miro
+  modal: Modal
+  moderntreasury: Modern Treasury
+  montecarlodata: Monte Carlo
+  multiverse: Multiverse
+  n8n: n8n
+  nabla: Nabla
+  neofinancial: Neo Financial
+  neon: Neon
+  northwoodspace: Northwood Space
+  notion: Notion
+  omni: Omni
+  opal: Opal
+  openai: OpenAI
+  opensea: OpenSea
+  oyster: Oyster
+  paddle: Paddle
+  paradigm: Paradigm
+  parallel: Parallel
+  parloa: Parloa
+  patreon: Patreon
+  perplexity: Perplexity
+  persona: Persona
+  phantom: Phantom
+  photoroom: Photoroom
+  physicalintelligence: Physical Intelligence
+  pika: Pika
+  pinecone: Pinecone
+  plaid: Plaid
+  plain: Plain
+  polymarket: Polymarket
+  poolside: Poolside
+  posthog: PostHog
+  prefect: Prefect
+  quora: Quora
+  radiant: Radiant
+  railway: Railway
+  ramp: Ramp
+  reducto: Reducto
+  render: Render
+  replit: Replit
+  replo: Replo
+  resend: Resend
+  rime: Rime
+  river: River
+  rogo: Rogo
+  runpod: Runpod
+  runway: Runway
+  sardine: Sardine
+  saronic: Saronic
+  secureframe: Secureframe
+  semgrep: Semgrep
+  sentry: Sentry
+  sesame: Sesame
+  sfcompute: SF Compute
+  sierra: Sierra
+  skydio: Skydio
+  snowflake: Snowflake
+  socket: Socket
+  speak: Speak
+  speakeasy: Speakeasy
+  stigg: Stigg
+  strava: Strava
+  substack: Substack
+  succinct: Succinct
+  suno: Suno
+  supabase: Supabase
+  swan: Swan
+  synthesia: Synthesia
+  tavus: Tavus
+  tennr: Tennr
+  tldraw: Tldraw
+  unify: Unify
+  uniswap: Uniswap
+  unit: Unit
+  unstructured: Unstructured
+  vanta: Vanta
+  vapi: Vapi
+  vastai: Vast.ai
+  virtahealth: Virta Health
+  warp: Warp
+  watershed: Watershed
+  wayve: Wayve
+  wealthsimple: Wealthsimple
+  weaviate: Weaviate
+  webflow: Webflow
+  whoop: WHOOP
+  whop: Whop
+  workos: WorkOS
+  writer: Writer
+  zapier: Zapier
+  zip: Zip

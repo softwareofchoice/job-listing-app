@@ -1,0 +1,62 @@
+name: job-listing-app
+
+# Ports are bound to 127.0.0.1 because the API has no login.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://joblistings:${POSTGRES_PASSWORD:-joblistings}@db:5432/joblistings
+      OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+      # No value: each is passed through only when it is set in .env or your shell.
+      ANTHROPIC_API_KEY:
+      JOBSPIPE_API_KEY:
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    volumes:
+      - ./config:/srv/config:ro
+    extra_hosts:
+      # Lets the app reach an Ollama that runs on your computer, outside Docker.
+      - "host.docker.internal:host-gateway"
+    networks:
+      default:
+      job-apps:
+        aliases: [job-listing-api]
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: joblistings
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-joblistings}
+      POSTGRES_DB: joblistings
+    ports:
+      # 5433, because the job tracker's database uses 5432.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Only starts with: docker compose --profile local-llm up
+  ollama:
+    image: ollama/ollama
+    profiles: [local-llm]
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+
+volumes:
+  db-data:
+  ollama-data:
+
+networks:
+  # Shared with job-tracker, which shows this app's pages. Whichever starts first creates it.
+  job-apps:
+    name: job-apps

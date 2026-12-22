@@ -1,0 +1,112 @@
+# Copy to config/config.yaml and edit. Changes apply on the next scan.
+
+# Your resume, in this same folder: .pdf, .docx, .txt or .md
+resume: resume.pdf
+
+# Your years of relevant work experience, such as 5 or 2.5. The LLM compares this
+# with what each job asks for. Remove the line to let it judge from your resume.
+years_of_experience: 4
+
+search:
+  # Job titles you want. List close variants too: matching compares words, so
+  # "Platform Engineer" will not find "Site Reliability Engineer" by itself.
+  # Seniority words (senior, staff, ...) are ignored here; the LLM weighs those.
+  titles:
+    - Data Engineer
+    - Data Analyst 
+
+  # Skills to look for in the title and description.
+  skills:
+    - Python
+    - PostgreSQL
+    - Docker
+    - Kubernetes
+
+  # How close a title must be, from 0 to 1. 1 needs every word of a title above.
+  min_title_match: 0.75
+
+  # How many of the skills above a job must mention.
+  min_skills: 1
+
+  # Skip jobs whose title contains any of these.
+  exclude_titles:
+    - Manager
+    - Director
+    - Intern
+
+  # Keep only jobs whose location contains one of these. Leave empty for anywhere.
+  # Use "Remote" to match remote jobs.
+  locations: []
+
+  # Only jobs posted within this many days. Remove the line for no limit.
+  max_age_days: 7
+
+# Scans once a day while the app is running. If it was off at this time, it scans
+# when it starts again. Remove "at" to scan only when you choose "Scan now".
+daily_scan:
+  at: "07:00"
+  time_zone: America/Chicago
+
+# Anything else the LLM should weigh, in plain words.
+preferences: |
+  I prefer small companies.
+  I am looking for mid-level to senior roles.
+
+companies:
+  # Search the companies in app/companies.yaml: about 2,000 on Lever, and several
+  # hundred on Greenhouse and Ashby.
+  use_built_in: true
+
+  # Also search thousands of Greenhouse and Ashby companies found in Common Crawl, a
+  # free public archive. New ones are added about once a month. A scan then takes
+  # a few minutes instead of one.
+  auto_update: true
+
+  # Companies to leave out, such as your current employer.
+  exclude: []
+
+# Other companies to search as well, such as newer ones on Lever, which the
+# automatic list does not cover. Use the name from the board's address:
+#   job-boards.greenhouse.io/gitlab  ->  gitlab
+#   jobs.lever.co/palantir           ->  palantir
+#   jobs.ashbyhq.com/ashby           ->  ashby
+# To show a different company name: {board: acme-inc, name: Acme}
+boards:
+  greenhouse: []
+  lever: []
+  ashby: []
+
+# Finds new companies in each scan by asking JobsPipe for new jobs with your titles.
+# It needs JOBSPIPE_API_KEY in .env and auto_update above; without a key it is skipped.
+jobspipe:
+  # Which services to ask about: lever, greenhouse, ashby. Common Crawl already
+  # covers the last two, so adding them mostly pays for companies you have.
+  sources: [lever]
+
+  # Each job costs one credit the first time it is returned in a month.
+  max_jobs_per_day: 25
+
+llm:
+  # anthropic: Claude API. Needs ANTHROPIC_API_KEY in .env.
+  # ollama:    a model running on your own machine.
+  provider: anthropic
+  model: claude-opus-5-6
+  # low, medium, high, xhigh or max. Higher thinks longer and costs more.
+  effort: medium
+
+  # For a local model, use these instead of the three lines above:
+  # provider: ollama
+  # model: qwen3:8b
+  # context_tokens: 16384
+
+  # Limits cost and time: the closest matches are ranked first, and the rest
+  # wait for the next scan. Jobs already ranked are not sent again.
+  max_jobs_per_scan: 25
+
+# How much each part counts towards the overall fit. Changing these re-sorts
+# the list straight away, without calling the LLM again.
+weights:
+  title: 25
+  skills: 35
+  experience: 25
+  preferences: 15
