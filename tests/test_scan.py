@@ -466,6 +466,28 @@ def test_api(setup):
         assert "not valid YAML" in client.get("/api/status").json()["config_problem"]
 
 
+def test_api_sorts_by_posting_date(setup):
+    boards, _, path = setup
+    path.write_text(CONFIG.replace("max_jobs_per_scan: 2", "max_jobs_per_scan: 3"))
+    now = datetime.now(UTC)
+    boards["acme"] = [
+        JOB,  # The best fit, but without a date.
+        replace(JOB, external_id="2", title="Backend Engineer, Old", posted_at=now - timedelta(3)),
+        replace(JOB, external_id="3", title="Backend Engineer, New", posted_at=now),
+    ]
+    run()
+    with TestClient(api.app, base_url="http://localhost") as client:
+
+        def titles(query):
+            return [job["title"] for job in client.get(f"/api/jobs{query}").json()["jobs"]]
+
+        newest = ["Backend Engineer, New", "Backend Engineer, Old", "Backend Engineer"]
+        assert titles("?sort=newest") == newest
+        assert titles("?sort=newest&show=new") == newest
+        assert titles("")[0] == titles("?sort=fit")[0] == "Backend Engineer"
+        assert client.get("/api/jobs?sort=other").status_code == 422
+
+
 def test_api_starts_one_scan_at_a_time(setup, monkeypatch):
     started = []
     monkeypatch.setattr(api, "start_in_background", lambda: started.append(1))

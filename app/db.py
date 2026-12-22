@@ -193,14 +193,17 @@ FIT = """round((title_score * %(title)s + skills_score * %(skills)s
     / (%(title)s + %(skills)s + %(experience)s + %(preferences)s))::int"""
 
 
-def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) -> list[dict]:
-    """The best jobs. Each row also has the total number found, as "total"."""
+def list_jobs(
+    conn, weights: Weights, search: str, show: str, sort: str = "fit", limit: int = 200
+) -> list[dict]:
+    """The best or newest jobs. Each row also has the total number found, as "total"."""
     where = {
         "open": "active AND NOT hidden",
         "new": f"active AND NOT hidden AND {NEW}",
         "hidden": "hidden",
         "closed": "NOT active AND NOT hidden",
     }[show]
+    first = {"fit": "", "newest": "posted_at DESC NULLS LAST,"}[sort]
     pattern = "%" + search.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"
     return conn.execute(
         f"""
@@ -209,7 +212,7 @@ def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) 
         FROM jobs
         WHERE {where} AND (title ILIKE %(pattern)s OR company ILIKE %(pattern)s
             OR location ILIKE %(pattern)s)
-        ORDER BY fit DESC NULLS LAST, title_match DESC, cardinality(matched_skills) DESC,
+        ORDER BY {first} fit DESC NULLS LAST, title_match DESC, cardinality(matched_skills) DESC,
             posted_at DESC NULLS LAST, id
         LIMIT %(limit)s
         """,
