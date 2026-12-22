@@ -103,8 +103,8 @@ lists companies you are not searching yet.
 Copy what you want before leaving the page: results are not saved, because Brave's terms do not allow storing them on
 ordinary plans. Running it about once a week is plenty.
 
-It searches for the `titles` in your config. Each search uses up to `discovery.max_requests` Brave requests, 20 by
-default. With many titles, raise it so that every title is searched: each needs at least four requests.
+It searches for the `titles` in your config. Each search uses up to `discovery.max_requests` Brave requests. Every
+title needs at least four, so two titles need 8 or more; with fewer, some titles or services are not searched.
 
 ## Link to the job tracker
 
