@@ -76,51 +76,10 @@ A scan searches three lists:
   scan checks for a new index, which comes out about once a month, and adds the Greenhouse and Ashby companies in it.
   Companies whose board never worked, or was missing in three scans in a row, are dropped. Lever
   stopped allowing Common Crawl in late 2025, so newer Lever companies are not found this way. Add those yourself, or
-  look for them with **Find companies**.
+  use JobsPipe as described below.
 
 Leave companies out with `companies.exclude`. To search only your own, set `use_built_in: false` and
 `auto_update: false`.
-
-### Find more companies
-
-Optional. This uses [Brave Search](https://brave.com/search/api) to look for your job titles on the three services and
-lists companies you are not searching yet.
-
-1. Get a Brave Search API key and add it to `.env`:
-
-   ```bash
-   BRAVE_API_KEY=your-key
-   ```
-
-2. Restart the app so it reads the key:
-
-   ```bash
-   docker compose up -d
-   ```
-
-3. Open <http://localhost:8000/companies>, or choose **Find companies** at the top of the app, then choose **Search for
-   companies**. It can take a minute. Each company's own job board is checked, so you see how many jobs are open and how
-   many match your settings.
-
-4. Copy the companies you want into `config/config.yaml` under `boards`. If a service already has a list there, add only
-   the lines starting with a dash:
-
-   ```yaml
-   boards:
-     greenhouse:
-       - "acme"
-     lever: []
-     ashby:
-       - "example-co"
-   ```
-
-5. Choose **Scan now**. The new companies are included in this and every later scan.
-
-Copy what you want before leaving the page: results are not saved, because Brave's terms do not allow storing them on
-ordinary plans. Running it about once a week is plenty.
-
-It searches for the `titles` in your config. Each search uses up to `discovery.max_requests` Brave requests. Every
-title needs at least four, so two titles need 8 or more; with fewer, some titles or services are not searched.
 
 ### Find new companies with JobsPipe
 
@@ -135,7 +94,7 @@ The first check looks back 7 days, and later ones cover the time since the last 
 first time it is returned in a month, even from a company you already have. `jobspipe.max_jobs_per_day` limits this.
 
 To see whether Greenhouse and Ashby are worth paying for, set `sources: [lever, greenhouse, ashby]` and
-`max_jobs_per_day: 100` for one scan. **Find companies** then shows the jobs used and new companies for each service.
+`max_jobs_per_day: 100` for one scan. The **New companies** page then shows the jobs used and new companies for each service.
 Remove the ones that find few new companies.
 
 ## Link to the job tracker

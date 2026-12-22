@@ -1,14 +1,22 @@
 """Works out which company boards to search."""
 
+import re
 from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 import yaml
 
 from app.config import Board, Config
 
 SOURCES = ("greenhouse", "lever", "ashby")
+SITES = {
+    "job-boards.greenhouse.io": "greenhouse",
+    "boards.greenhouse.io": "greenhouse",
+    "jobs.lever.co": "lever",
+    "jobs.ashbyhq.com": "ashby",
+}
 
 
 @cache
@@ -19,6 +27,18 @@ def built_in() -> tuple[tuple[str, Board], ...]:
         for source in SOURCES
         for board, name in data[source].items()
     )
+
+
+def board_from_url(url: str) -> tuple[str, str] | None:
+    """Reads the service and board name from a job posting's address."""
+    parts = urlsplit(url)
+    source = SITES.get(parts.hostname or "")
+    board = parts.path.strip("/").split("/")[0]
+    if source == "greenhouse" and board == "embed":
+        board = parse_qs(parts.query).get("for", [""])[0]
+    if source and re.fullmatch(r"[A-Za-z0-9._%-]+", board):
+        return source, board
+    return None
 
 
 def own_boards(config: Config) -> list[tuple[str, Board]]:

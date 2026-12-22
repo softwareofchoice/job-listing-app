@@ -12,9 +12,8 @@ from zoneinfo import ZoneInfo
 import httpx
 
 from app import db
-from app.companies import boards_to_scan, is_excluded
+from app.companies import board_from_url, boards_to_scan, is_excluded
 from app.config import Config
-from app.discovery import board_from_url
 
 SEARCH_URL = "https://api.jobspipe.dev/v1/jobs/search"
 MAX_PAGE = 100  # Smaller plans return fewer without an error.

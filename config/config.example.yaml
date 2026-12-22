@@ -76,12 +76,6 @@ boards:
   lever: []
   ashby: []
 
-# The "Find companies" page. It needs BRAVE_API_KEY in .env. Each search uses up
-# to this many Brave requests, and each title needs at least 4. 8 cost about $0.04
-# at $5 per 1,000.
-discovery:
-  max_requests: 8
-
 # Finds new companies in each scan by asking JobsPipe for new jobs with your titles.
 # It needs JOBSPIPE_API_KEY in .env and auto_update above; without a key it is skipped.
 jobspipe:

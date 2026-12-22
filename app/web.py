@@ -14,7 +14,6 @@ from fastapi.templating import Jinja2Templates
 
 from app import db
 from app.config import ConfigError, Weights, load_config
-from app.discovery import DiscoveryError, as_config, find_companies
 from app.scan import ScanRunning, close_interrupted_on_startup, start_in_background
 from app.schedule import run_until
 
@@ -103,29 +102,11 @@ def job_page(request: Request, job_id: int):
     return templates.TemplateResponse(request, "job.html", {"job": job})
 
 
-def companies_page(request: Request, context: dict):
-    with db.connect() as conn:
-        context["jobspipe"] = db.jobspipe_totals(conn)
-    return templates.TemplateResponse(request, "companies.html", context)
-
-
 @app.get("/companies")
 def companies(request: Request):
-    return companies_page(request, {})
-
-
-@app.post("/companies")
-def search_companies(request: Request):
-    # The results are only shown, never stored: see app/discovery.py.
-    context = {}
-    try:
-        with db.connect() as conn:
-            listed = db.companies(conn)
-        found = find_companies(load_config(), listed)
-        context = {"found": found, "lines": as_config(found)}
-    except (ConfigError, DiscoveryError) as error:
-        context = {"problem": str(error)}
-    return companies_page(request, context)
+    with db.connect() as conn:
+        totals = db.jobspipe_totals(conn)
+    return templates.TemplateResponse(request, "companies.html", {"jobspipe": totals})
 
 
 @app.post("/scan")

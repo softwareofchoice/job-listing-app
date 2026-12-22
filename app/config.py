@@ -100,10 +100,6 @@ class DailyScan(Section):
         return self
 
 
-class Discovery(Section):
-    max_requests: int = Field(20, ge=1, le=200)
-
-
 class JobsPipe(Section):
     sources: Annotated[list[Literal["greenhouse", "lever", "ashby"]], EmptyList] = ["lever"]
     max_jobs_per_day: int = Field(25, ge=0)
@@ -141,10 +137,17 @@ class Config(Section):
     boards: Annotated[Boards, BeforeValidator(lambda value: {} if value is None else value)] = (
         Boards()
     )
-    discovery: Discovery = Discovery()
     jobspipe: JobsPipe = JobsPipe()
     llm: LLM = LLM()
     weights: Weights = Weights()
+
+    @model_validator(mode="before")
+    @classmethod
+    def ignore_removed_settings(cls, data):
+        """Lets a config written for an older version keep working."""
+        if isinstance(data, dict):
+            return {name: value for name, value in data.items() if name != "discovery"}
+        return data
 
     @model_validator(mode="after")
     def something_to_search(self):

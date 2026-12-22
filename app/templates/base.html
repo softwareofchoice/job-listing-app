@@ -12,7 +12,7 @@
 		<header>
 			<a class="brand" href="/">Job Listings</a>
 			<nav>
-				<a href="/companies">Find companies</a>
+				<a href="/companies">New companies</a>
 				<form method="post" action="/scan">
 					<button class="button" {% if scan and scan.status == "running" %}disabled{% endif %}>
 						{{ "Scanning…" if scan and scan.status == "running" else "Scan now" }}
