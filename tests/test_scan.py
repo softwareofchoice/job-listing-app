@@ -161,6 +161,7 @@ def test_built_in_boards_that_fail_are_reported_together(setup, monkeypatch):
     assert (result["boards_done"], result["boards_total"]) == (13, 13)
     unread, gone = result["problems"]
     assert "Company 10 and 1 more" in unread
+    assert unread.endswith("Last reason: x")
     assert gone.endswith("skipped: Company 00.")
 
     boards["acme"] = BoardNotFound("No such board.")

@@ -98,6 +98,7 @@ class Scan:
         fetched = matched = done = succeeded = 0
         gone: list[str] = []
         unread: list[str] = []
+        reason = ""
 
         def read(source: str, board: Board) -> tuple[int, list[tuple[Job, Match]]]:
             def wanted(job: Job) -> bool:
@@ -132,6 +133,7 @@ class Scan:
                         elif not (missing and (source, board.board) in found):
                             # Found companies that are gone are dropped without a message.
                             (gone if missing else unread).append(board.name or board.board)
+                            reason = reason if missing else str(error)
                     else:
                         db.save_board(self.conn, source, board.board, matches)
                         db.record_company(self.conn, source, board.board, True)
@@ -144,7 +146,10 @@ class Scan:
                 pool.shutdown(cancel_futures=True)
 
         if unread:
-            self.problem(f"Could not read {summary(unread)}. The next scan will try again.")
+            self.problem(
+                f"Could not read {summary(unread)}. The next scan will try again. "
+                f"Last reason: {reason}"
+            )
         if gone:
             self.problem(f"No longer on their job board, so skipped: {summary(gone)}.")
         return succeeded > 0
