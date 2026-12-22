@@ -1,6 +1,6 @@
 name: job-listing-app
 
-# Ports are bound to 127.0.0.1 because the app has no login.
+# Ports are bound to 127.0.0.1 because the API has no login.
 services:
   app:
     build: .
@@ -10,7 +10,6 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://joblistings:${POSTGRES_PASSWORD:-joblistings}@db:5432/joblistings
-      TRACKER_URL: ${TRACKER_URL:-http://localhost:3000}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       # No value: each is passed through only when it is set in .env or your shell.
       ANTHROPIC_API_KEY:
@@ -22,6 +21,10 @@ services:
     extra_hosts:
       # Lets the app reach an Ollama that runs on your computer, outside Docker.
       - "host.docker.internal:host-gateway"
+    networks:
+      default:
+      job-apps:
+        aliases: [job-listing-api]
 
   db:
     image: postgres:17-alpine
@@ -52,3 +55,8 @@ services:
 volumes:
   db-data:
   ollama-data:
+
+networks:
+  # Shared with job-tracker, which shows this app's pages. Whichever starts first creates it.
+  job-apps:
+    name: job-apps

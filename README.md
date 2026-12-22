@@ -3,6 +3,9 @@
 Finds recent jobs on the Greenhouse, Lever and Ashby boards of thousands of companies, keeps the ones whose
 title and skills match what you want, and has an LLM rank them by how well they fit your resume.
 
+This is a REST API with no pages of its own. You use it through **Find jobs** in
+[job-tracker](https://github.com/softwareofchoice/job-tracker).
+
 1. **Fetch:** reads the open jobs of every company on the list. These services publish jobs one company at a time.
 2. **Match:** keeps jobs posted in your time frame whose titles and skills match your settings. No LLM is used, so this step is free.
 3. **Rank:** the LLM scores each match from 0 to 100 on title, skills, experience (including your years) and
@@ -22,18 +25,24 @@ Jobs are stored in Postgres and ranked again only if the posting, your resume or
 
 3. Choose an LLM, as described below.
 
-4. Start the app, open <http://localhost:8000> and choose **Scan now**.
+4. Start the API:
 
    ```bash
    docker compose up --build -d
    ```
 
-> The app has no login, so Docker Compose only publishes it on `localhost`.
+5. Start [job-tracker](https://github.com/softwareofchoice/job-tracker) the same way, open <http://localhost:3000/jobs>
+   and choose **Scan now**.
+
+The two can start in any order. They reach each other through a Docker network called `job-apps`. Whichever starts
+second prints a warning that this network was not created for it, which is expected.
+
+> The API has no login, so Docker Compose only publishes it on `localhost`.
 
 ### Each day
 
 With `daily_scan` set in the config, the app scans at that time every day while it is running, and catches up when it
-starts again if it was off. Set `time_zone` to yours. Open **New** to see jobs found in the last 24 hours, best fit
+starts again if it was off. Set `time_zone` to yours. Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
 first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
 
 ### Claude API
@@ -94,13 +103,23 @@ The first check looks back 7 days, and later ones cover the time since the last 
 first time it is returned in a month, even from a company you already have. `jobspipe.max_jobs_per_day` limits this.
 
 To see whether Greenhouse and Ashby are worth paying for, set `sources: [lever, greenhouse, ashby]` and
-`max_jobs_per_day: 100` for one scan. The **New companies** page then shows the jobs used and new companies for each service.
+`max_jobs_per_day: 100` for one scan. **New companies** in job-tracker then shows the jobs used and new companies for each service.
 Remove the ones that find few new companies.
 
-## Link to the job tracker
+## API
 
-**Track this job** opens [job-tracker](https://github.com/softwareofchoice/job-tracker) with the title, company and URL
-filled in. Set `TRACKER_URL` in `.env` if it is not at <http://localhost:3000>.
+The full reference is at <http://localhost:8000/docs> while the app is running.
+
+| Request | Result |
+| --- | --- |
+| `GET /api/status` | The latest scan and its progress, how many jobs are new, and any problem with `config.yaml` |
+| `GET /api/jobs?show=open&q=` | Up to 200 jobs, best fit first. `show` is `open`, `new`, `hidden` or `closed` |
+| `GET /api/jobs/{id}` | One job with its description and scores |
+| `PATCH /api/jobs/{id}` | Hides or shows a job, with `{"hidden": true}` or `{"hidden": false}` |
+| `POST /api/scans` | Starts a scan, or returns 409 if one is running |
+| `GET /api/jobspipe` | Jobs used and new companies found through JobsPipe |
+
+Requests that a browser sends from another website are refused.
 
 ## Scan from the command line
 
@@ -126,7 +145,7 @@ source .venv/bin/activate
 pip install -r requirements-dev.txt
 export DATABASE_URL=postgres://joblistings:joblistings@localhost:5433/joblistings
 ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-uvicorn app.web:app --reload
+uvicorn app.api:app --reload
 ```
 
 ## Checks

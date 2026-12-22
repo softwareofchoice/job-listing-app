@@ -1,6 +1,6 @@
 """One scan: fetch every board, store matching jobs, then rank the new ones.
 
-Run from the web page, or from the command line with: python -m app.scan
+Run through the API, or from the command line with: python -m app.scan
 """
 
 import sys

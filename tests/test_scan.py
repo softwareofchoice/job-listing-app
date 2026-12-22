@@ -1,4 +1,4 @@
-"""Scan and web tests against a real Postgres. Set TEST_DATABASE_URL to run them.
+"""Scan and API tests against a real Postgres. Set TEST_DATABASE_URL to run them.
 
 The tables in that database are emptied, so do not point it at your own data.
 """
@@ -12,7 +12,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import company_index, db, jobspipe, scan, schedule, web
+from app import api, company_index, db, jobspipe, scan, schedule
 from app.config import Board
 from app.llm import Fit, LLMUnavailable, RankingFailed
 from app.sources import BoardNotFound, Job, SourceError
@@ -72,7 +72,7 @@ def setup(tmp_path, monkeypatch):
     monkeypatch.delenv("JOBSPIPE_API_KEY", raising=False)
     monkeypatch.setattr(scan, "CONFIG_PATH", path)
     monkeypatch.setattr(scan, "load_config", lambda: web_config(path))
-    monkeypatch.setattr(web, "load_config", lambda: web_config(path))
+    monkeypatch.setattr(api, "load_config", lambda: web_config(path))
     db.migrate()
     with db.connect() as conn:
         conn.execute("TRUNCATE jobs, scans, companies, company_indexes, jobspipe_checks")
@@ -299,8 +299,9 @@ def test_jobspipe_adds_new_companies(pipe):
         assert db.jobspipe_totals(conn)[0]["jobs"] == 4  # A repeat costs nothing.
     assert asked[1]["limit"] == 21  # What is left of today's limit.
     assert asked[1]["discovered_at_gte"] > asked[0]["discovered_at_gte"]
-    with TestClient(web.app, base_url="http://localhost") as client:
-        assert "Found through JobsPipe" in client.get("/companies").text
+    with TestClient(api.app, base_url="http://localhost") as client:
+        [totals] = client.get("/api/jobspipe").json()
+    assert (totals["source"], totals["jobs"], totals["new_companies"]) == ("lever", 4, 1)
 
 
 def test_jobspipe_daily_limit(pipe):
@@ -360,10 +361,9 @@ def test_new_jobs(setup):
     assert [job["title"] for job in jobs("new")] == ["Senior Backend Engineer, Billing"]
     assert jobs("new")[0]["fit"] is not None
     assert ranker.calls == 2
-    with TestClient(web.app, base_url="http://localhost") as client:
-        page = client.get("/?show=new").text
-        assert "New (1)" in page
-        assert page.count('class="card job"') == 1
+    with TestClient(api.app, base_url="http://localhost") as client:
+        assert client.get("/api/status").json()["new_jobs"] == 1
+        assert client.get("/api/jobs?show=new").json()["total"] == 1
 
 
 def test_daily_scan_runs_once_a_day_and_catches_up(setup, monkeypatch):
@@ -400,26 +400,53 @@ def test_only_one_scan_at_a_time(setup):
     run()
 
 
-def test_web(setup):
+def test_api(setup):
     boards, _, path = setup
-    boards["acme"] = [replace(JOB, title="Backend Engineer <b>&", url="https://e.com/1?a=b&c=d")]
-    run()
-    with TestClient(web.app, base_url="http://localhost") as client:
-        page = client.get("/")
-        assert "Backend Engineer &lt;b&gt;&amp;" in page.text
-        assert "job_title=Backend+Engineer+%3Cb%3E%26" in page.text
-        assert "url=https%3A%2F%2Fe.com%2F1%3Fa%3Db%26c%3Dd" in page.text
-        assert client.get("/?q=%25").text.count('class="card job"') == 0
+    boards["acme"] = [JOB, replace(JOB, external_id="2", title="Backend Engineer, Billing")]
+    with TestClient(api.app, base_url="http://localhost") as client:
+        assert client.get("/api/status").json() == {
+            "scan": None,
+            "new_jobs": 0,
+            "config_problem": None,
+        }
+        run()
+        found = client.get("/api/jobs").json()
+        assert found["total"] == 2
+        assert (found["jobs"][0]["title"], found["jobs"][0]["fit"]) == ("Backend Engineer", 90)
+        assert client.get("/api/jobs?q=billing").json()["total"] == 1
+        assert client.get("/api/jobs?q=%25").json() == {"total": 0, "jobs": []}
+        assert client.get("/api/jobs?show=other").status_code == 422
 
-        job_id = jobs()[0]["id"]
-        assert client.get(f"/jobs/{job_id}").status_code == 200
-        assert client.get("/jobs/99999999999").status_code == 404
+        status = client.get("/api/status").json()
+        assert (status["scan"]["status"], status["new_jobs"]) == ("done", 2)
 
-        hide = f"/jobs/{job_id}/hide"
-        assert client.post(hide, headers={"origin": "https://evil.example"}).status_code == 403
-        assert client.post(hide).status_code == 403
-        assert client.post(hide, headers={"origin": "http://localhost"}).status_code == 200
-        assert jobs() == []
+        url = f"/api/jobs/{found['jobs'][0]['id']}"
+        assert client.get(url).json()["description"] == "Python"
+        assert client.get("/api/jobs/2147483647").status_code == 404
+        assert client.get("/api/jobs/99999999999").status_code == 422
+
+        other_site = {"origin": "https://evil.example"}
+        assert client.patch(url, json={"hidden": True}, headers=other_site).status_code == 403
+        assert client.post("/api/scans", headers=other_site).status_code == 403
+        assert client.patch(url, json={"hidden": True}).status_code == 204
+        assert client.get("/api/jobs").json()["total"] == 1
+        assert client.get("/api/jobs?show=hidden").json()["total"] == 1
+        missing = client.patch("/api/jobs/2147483647", json={"hidden": True})
+        assert missing.status_code == 404
 
         path.write_text("resume: [")
-        assert "not valid YAML" in client.get("/").text
+        assert "not valid YAML" in client.get("/api/status").json()["config_problem"]
+
+
+def test_api_starts_one_scan_at_a_time(setup, monkeypatch):
+    started = []
+    monkeypatch.setattr(api, "start_in_background", lambda: started.append(1))
+    with TestClient(api.app, base_url="http://localhost") as client:
+        assert client.post("/api/scans").status_code == 202
+        assert started == [1]
+
+        def running():
+            raise scan.ScanRunning("A scan is already running.")
+
+        monkeypatch.setattr(api, "start_in_background", running)
+        assert client.post("/api/scans").status_code == 409
