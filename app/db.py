@@ -1,0 +1,138 @@
+"""Postgres access."""
+
+import os
+from pathlib import Path
+
+import psycopg
+from psycopg.rows import dict_row
+
+from app.config import Weights
+from app.matching import Match
+from app.sources import Job
+
+MIGRATIONS = Path(__file__).parent.parent / "db" / "migrations"
+MIGRATE_LOCK = 727101
+SCAN_LOCK = 727102
+
+
+def connect(**kwargs) -> psycopg.Connection:
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL must be set (see .env.example)")
+    return psycopg.connect(url, row_factory=dict_row, **kwargs)
+
+
+def migrate() -> None:
+    """Applies any migration files that have not run yet, in filename order."""
+    with connect() as conn:
+        conn.execute("SELECT pg_advisory_xact_lock(%s)", [MIGRATE_LOCK])
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS schema_migrations "
+            "(name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
+        )
+        done = {row["name"] for row in conn.execute("SELECT name FROM schema_migrations")}
+        for path in sorted(MIGRATIONS.glob("*.sql")):
+            if path.name not in done:
+                conn.execute(path.read_text(encoding="utf-8"))
+                conn.execute("INSERT INTO schema_migrations (name) VALUES (%s)", [path.name])
+                print(f"Applied migration {path.name}")
+
+
+def save_board(conn, source: str, board: str, matches: list[tuple[Job, Match]]) -> None:
+    """Stores a board's matching jobs and marks its other stored jobs inactive."""
+    with conn.transaction():
+        conn.execute(
+            "UPDATE jobs SET active = false WHERE source = %s AND board = %s", [source, board]
+        )
+        for job, match in matches:
+            conn.execute(
+                """
+                INSERT INTO jobs (source, board, external_id, title, company, location, url,
+                    salary, description, posted_at, title_match, matched_skills)
+                VALUES (%(source)s, %(board)s, %(external_id)s, %(title)s, %(company)s,
+                    %(location)s, %(url)s, %(salary)s, %(description)s, %(posted_at)s,
+                    %(title_match)s, %(skills)s)
+                ON CONFLICT (source, board, external_id) DO UPDATE SET
+                    title = excluded.title, company = excluded.company,
+                    location = excluded.location, url = excluded.url, salary = excluded.salary,
+                    description = excluded.description, posted_at = excluded.posted_at,
+                    title_match = excluded.title_match, matched_skills = excluded.matched_skills,
+                    active = true, last_seen_at = now()
+                """,
+                vars(job) | vars(match),
+            )
+
+
+def deactivate_other_boards(conn, boards: list[tuple[str, str]]) -> None:
+    """Marks jobs inactive when their board has been removed from the config."""
+    conn.execute(
+        """
+        UPDATE jobs SET active = false
+        WHERE active AND (source, board) NOT IN (SELECT * FROM unnest(%s::text[], %s::text[]))
+        """,
+        [[source for source, _ in boards], [board for _, board in boards]],
+    )
+
+
+def rankable_jobs(conn) -> list[dict]:
+    """Active jobs, closest matches first."""
+    return conn.execute(
+        """
+        SELECT id, title, company, location, salary, description, ranked_key FROM jobs
+        WHERE active AND NOT hidden
+        ORDER BY title_match DESC, cardinality(matched_skills) DESC, posted_at DESC NULLS LAST, id
+        """
+    ).fetchall()
+
+
+def save_fit(conn, job_id: int, fit: dict, key: str, model: str) -> None:
+    conn.execute(
+        """
+        UPDATE jobs SET title_score = %(title_score)s, skills_score = %(skills_score)s,
+            experience_score = %(experience_score)s, preferences_score = %(preferences_score)s,
+            summary = %(summary)s, strengths = %(strengths)s, gaps = %(gaps)s,
+            ranked_key = %(key)s, ranked_by = %(model)s, ranked_at = now()
+        WHERE id = %(id)s
+        """,
+        fit | {"id": job_id, "key": key, "model": model},
+    )
+
+
+# Worked out when read, so changing the weights needs no new LLM calls.
+FIT = """round((title_score * %(title)s + skills_score * %(skills)s
+    + experience_score * %(experience)s + preferences_score * %(preferences)s)
+    / (%(title)s + %(skills)s + %(experience)s + %(preferences)s))::int"""
+
+
+def list_jobs(conn, weights: Weights, search: str, show: str) -> list[dict]:
+    where = {
+        "open": "active AND NOT hidden",
+        "hidden": "hidden",
+        "closed": "NOT active AND NOT hidden",
+    }[show]
+    pattern = "%" + search.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"
+    return conn.execute(
+        f"""
+        SELECT *, {FIT} AS fit FROM jobs
+        WHERE {where} AND (title ILIKE %(pattern)s OR company ILIKE %(pattern)s
+            OR location ILIKE %(pattern)s)
+        ORDER BY fit DESC NULLS LAST, title_match DESC, cardinality(matched_skills) DESC,
+            posted_at DESC NULLS LAST, id
+        """,
+        weights.model_dump() | {"pattern": pattern},
+    ).fetchall()
+
+
+def get_job(conn, job_id: int, weights: Weights) -> dict | None:
+    return conn.execute(
+        f"SELECT *, {FIT} AS fit FROM jobs WHERE id = %(id)s",
+        weights.model_dump() | {"id": job_id},
+    ).fetchone()
+
+
+def set_hidden(conn, job_id: int, hidden: bool) -> bool:
+    return conn.execute("UPDATE jobs SET hidden = %s WHERE id = %s", [hidden, job_id]).rowcount == 1
+
+
+def latest_scan(conn) -> dict | None:
+    return conn.execute("SELECT * FROM scans ORDER BY id DESC LIMIT 1").fetchone()

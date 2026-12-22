@@ -1,0 +1,82 @@
+# Copy to config/config.yaml and edit. Changes apply on the next scan.
+
+# Your resume, in this same folder: .pdf, .docx, .txt or .md
+resume: resume.pdf
+
+search:
+  # Job titles you want. List close variants too: matching compares words, so
+  # "Platform Engineer" will not find "Site Reliability Engineer" by itself.
+  # Seniority words (senior, staff, ...) are ignored here; the LLM weighs those.
+  titles:
+    - Backend Engineer
+    - Software Engineer
+    - Platform Engineer
+
+  # Skills to look for in the title and description.
+  skills:
+    - Python
+    - PostgreSQL
+    - Docker
+    - Kubernetes
+
+  # How close a title must be, from 0 to 1. 1 needs every word of a title above.
+  min_title_match: 0.75
+
+  # How many of the skills above a job must mention.
+  min_skills: 1
+
+  # Skip jobs whose title contains any of these.
+  exclude_titles:
+    - Manager
+    - Director
+    - Intern
+
+  # Keep only jobs whose location contains one of these. Leave empty for anywhere.
+  # Use "Remote" to match remote jobs.
+  locations: []
+
+  # Skip jobs posted longer ago than this. Remove the line for no limit.
+  max_age_days: 60
+
+# Anything else the LLM should weigh, in plain words.
+preferences: |
+  I prefer small teams and backend work over frontend work.
+  I am looking for mid-level to senior roles.
+
+# Company job boards to search. Use the name from the board's address:
+#   job-boards.greenhouse.io/gitlab  ->  gitlab
+#   jobs.lever.co/palantir           ->  palantir
+#   jobs.ashbyhq.com/ashby           ->  ashby
+# To show a different company name: {board: acme-inc, name: Acme}
+boards:
+  greenhouse:
+    - gitlab
+  lever:
+    - palantir
+  ashby:
+    - ashby
+
+llm:
+  # anthropic: Claude API. Needs ANTHROPIC_API_KEY in .env.
+  # ollama:    a model running on your own machine.
+  provider: anthropic
+  model: claude-opus-5-6
+  # low, medium, high, xhigh or max. Higher thinks longer and costs more.
+  effort: medium
+
+  # For a local model, use these instead of the three lines above:
+  # provider: ollama
+  # model: qwen3:8b
+  # context_tokens: 16384
+
+  # Limits cost and time: the closest matches are ranked first, and the rest
+  # wait for the next scan. Jobs already ranked are not sent again.
+  max_jobs_per_scan: 25
+
+# How much each part counts towards the overall fit. Changing these re-sorts
+# the list straight away, without calling the LLM again.
+weights:
+  title: 25
+  skills: 35
+  experience: 25
+  preferences: 15

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block head %}{% if scan and scan.status == "running" %}<meta http-equiv="refresh" content="3" />{% endif %}{% endblock %}
+{% block main %}
+<h1>Ranked jobs</h1>
+
+{% if config_problem %}
+<div class="notice problem">{{ config_problem }}</div>
+{% endif %}
+
+{% if scan %}
+<div class="notice">
+	{% if scan.status == "running" %}
+	Scanning: {{ scan.fetched }} jobs read, {{ scan.matched }} matched{% if scan.to_rank %}, {{ scan.ranked }} of {{ scan.to_rank }} ranked{% endif %}.
+	{% else %}
+	Last scan {{ "finished" if scan.status == "done" else "stopped early" }} {{ scan.finished_at.strftime("%b %-d, %Y %H:%M %Z") }}:
+	{{ scan.fetched }} jobs read, {{ scan.matched }} matched, {{ scan.ranked }} of {{ scan.to_rank }} ranked.
+	{% endif %}
+	{% if scan.problems %}
+	<ul class="problem">{% for problem in scan.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
+	{% endif %}
+</div>
+{% endif %}
+
+<form class="filters" role="search">
+	<input type="search" name="q" value="{{ q }}" placeholder="Search title, company or location" aria-label="Search title, company or location" />
+	<select name="show" aria-label="Show">
+		{% for value, label in [("open", "Open"), ("hidden", "Hidden"), ("closed", "Closed or no longer matching")] %}
+		<option value="{{ value }}" {% if value == show %}selected{% endif %}>{{ label }}</option>
+		{% endfor %}
+	</select>
+	<button class="button secondary">Apply</button>
+	<span class="muted">{{ jobs|length }} job{{ "" if jobs|length == 1 else "s" }}</span>
+</form>
+
+{% if not jobs %}
+<div class="card empty">
+	{% if q or show != "open" %}No jobs here. <a href="/">Show all open jobs</a>
+	{% elif not scan %}No jobs yet. Choose “Scan now” to search your boards.
+	{% else %}No jobs match your settings. Try more titles or a lower min_title_match in config.yaml.{% endif %}
+</div>
+{% endif %}
+
+<ol class="jobs">
+	{% for job in jobs %}
+	<li class="card job">
+		<div class="fit {{ fit_band(job.fit) }}">
+			{% if job.fit is none %}<span>Not ranked</span>{% else %}<strong>{{ job.fit }}</strong><span>fit</span>{% endif %}
+		</div>
+		<div class="body">
+			<h2><a href="/jobs/{{ job.id }}">{{ job.title }}</a></h2>
+			<p class="muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}{% if job.salary %} · {{ job.salary }}{% endif %}{% if job.posted_at %} · {{ job.posted_at.strftime("%b %-d, %Y") }}{% endif %}</p>
+			{% if job.summary %}<p>{{ job.summary }}</p>{% endif %}
+			{% if job.matched_skills %}<p class="skills">{% for skill in job.matched_skills %}<span>{{ skill }}</span>{% endfor %}</p>{% endif %}
+		</div>
+		<div class="actions">
+			<a class="button secondary" href="{{ tracker_link(job) }}" target="_blank" rel="noopener">Track this job</a>
+			{% if show != "closed" %}
+			<form method="post" action="/jobs/{{ job.id }}/{{ 'unhide' if job.hidden else 'hide' }}">
+				<button class="link">{{ "Unhide" if job.hidden else "Hide" }}</button>
+			</form>
+			{% endif %}
+		</div>
+	</li>
+	{% endfor %}
+</ol>
+{% endblock %}
