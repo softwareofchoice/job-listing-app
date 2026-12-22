@@ -64,9 +64,10 @@ boards:
   ashby: []
 
 # The "Find companies" page. It needs BRAVE_API_KEY in .env. Each search uses up
-# to this many Brave requests; 20 cost about $0.10 at $5 per 1,000.
+# to this many Brave requests, and each title needs at least 4. 8 cost about $0.04
+# at $5 per 1,000.
 discovery:
-  max_requests: 1
+  max_requests: 8
 
 llm:
   # anthropic: Claude API. Needs ANTHROPIC_API_KEY in .env.
