@@ -76,6 +76,14 @@ def test_ashby_skips_unlisted_jobs():
     assert (jobs[0].location, jobs[0].salary) == ("Berlin; Remote - EU", "€150K")
 
 
+@pytest.mark.parametrize(
+    ("board", "company"),
+    [("acme-inc", "Acme Inc"), ("acme-2", "Acme"), ("lab37", "Lab37"), ("7-eleven", "7 Eleven")],
+)
+def test_company_name_from_address(board, company):
+    assert sources._company(Board(board=board)) == company
+
+
 def test_text_cleanup():
     assert html_to_text("<script>bad()</script>A<br>B") == "A\nB"
     assert tidy("See [data:image/png;base64,iVBOR/+a=] here\x00") == "See here"
@@ -120,9 +128,13 @@ def test_greenhouse_descriptions_are_fetched_only_when_wanted():
     assert len(urls) == 3
 
 
-def test_tries_again_after_a_dropped_connection(monkeypatch):
+def test_tries_again_when_busy_or_disconnected(monkeypatch):
     monkeypatch.setattr(sources.time, "sleep", lambda _: None)
-    answers = [httpx.ConnectError("dropped"), httpx.Response(200, json={"jobs": []})]
+    answers = [
+        httpx.ConnectError("dropped"),
+        httpx.Response(429),
+        httpx.Response(200, json={"jobs": []}),
+    ]
 
     def answer(_):
         result = answers.pop(0)

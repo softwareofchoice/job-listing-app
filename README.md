@@ -70,11 +70,13 @@ directly on your computer, set `OLLAMA_URL=http://host.docker.internal:11434` in
 A scan searches three lists:
 
 - **Your own**, under `boards` in `config/config.yaml`.
-- **Built-in**, in `app/companies.yaml`. A scan tells you when one is no longer on its job board.
+- **Built-in**, in `app/companies.yaml`, including about 1,700 companies on Lever. A scan
+  tells you when one is no longer on its job board.
 - **Self-updating**, taken from [Common Crawl](https://commoncrawl.org), a free public archive of web addresses. Each
   scan checks for a new index, which comes out about once a month, and adds the Greenhouse and Ashby companies in it.
-  Companies whose board never worked, or was missing in three scans in a row, are dropped. Lever companies are not in
-  Common Crawl, so add those yourself.
+  Companies whose board never worked, or was missing in three scans in a row, are dropped. Lever
+  stopped allowing Common Crawl in late 2025, so newer Lever companies are not found this way. Add those yourself, or
+  look for them with **Find companies**.
 
 Leave companies out with `companies.exclude`. To search only your own, set `use_built_in: false` and
 `auto_update: false`.

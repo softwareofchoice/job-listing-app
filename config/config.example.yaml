@@ -53,7 +53,8 @@ preferences: |
   I am looking for mid-level to senior roles.
 
 companies:
-  # Search the companies in app/companies.yaml, several hundred of them.
+  # Search the companies in app/companies.yaml: about 1,700 on Lever, and several
+  # hundred on Greenhouse and Ashby.
   use_built_in: true
 
   # Also search thousands of Greenhouse and Ashby companies found in Common Crawl, a
@@ -64,8 +65,8 @@ companies:
   # Companies to leave out, such as your current employer.
   exclude: []
 
-# Other companies to search as well, such as ones on Lever, which Common Crawl
-# does not cover. Use the name from the board's address:
+# Other companies to search as well, such as newer ones on Lever, which the
+# automatic list does not cover. Use the name from the board's address:
 #   job-boards.greenhouse.io/gitlab  ->  gitlab
 #   jobs.lever.co/palantir           ->  palantir
 #   jobs.ashbyhq.com/ashby           ->  ashby

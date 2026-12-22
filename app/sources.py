@@ -93,7 +93,8 @@ def _web_url(value: str) -> str:
 
 
 def _company(board: Board) -> str:
-    return board.name or board.board.replace("-", " ").title()
+    # Some addresses end in a number, such as acme-2, because "acme" was taken.
+    return board.name or re.sub(r"-\d+$", "", board.board).replace("-", " ").title()
 
 
 def _described(job: Job, wanted: Wanted, describe: Callable[[], str]) -> Job:
@@ -212,23 +213,26 @@ SOURCES = {
 }
 
 
-def _retry_delay(response: httpx.Response) -> float:
+RETRY_SECONDS = (5, 15, 30)
+
+
+def _retry_delay(response: httpx.Response, default: int) -> float:
     try:
-        return min(max(float(response.headers["retry-after"]), 1), 30)
+        return min(max(float(response.headers["retry-after"]), default), 60)
     except (KeyError, ValueError):
-        return 5
+        return default
 
 
 def _get(client: httpx.Client, url: str) -> httpx.Response:
-    """Tries once more after a busy server or a dropped connection."""
-    try:
-        response = client.get(url)
-        if response.status_code != 429 and response.status_code < 500:
-            return response.raise_for_status()
-        delay = _retry_delay(response)
-    except httpx.TransportError:
-        delay = 5
-    time.sleep(delay)
+    """Waits and tries again when the service is busy or the connection drops."""
+    for seconds in RETRY_SECONDS:
+        try:
+            response = client.get(url)
+            if response.status_code != 429 and response.status_code < 500:
+                return response.raise_for_status()
+            time.sleep(_retry_delay(response, seconds))
+        except httpx.TransportError:
+            time.sleep(seconds)
     return client.get(url).raise_for_status()
 
 

@@ -20,8 +20,7 @@ def slugs(settings):
 
 def test_built_in_list_has_no_repeats():
     boards = [(source, board.board.casefold()) for source, board in built_in()]
-    assert len(boards) == len(set(boards)) > 300
-    assert all(board.name for _, board in built_in())
+    assert len(boards) == len(set(boards)) > 2000
 
 
 def test_own_boards_come_first_and_are_not_repeated():
