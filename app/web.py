@@ -103,9 +103,15 @@ def job_page(request: Request, job_id: int):
     return templates.TemplateResponse(request, "job.html", {"job": job})
 
 
+def companies_page(request: Request, context: dict):
+    with db.connect() as conn:
+        context["jobspipe"] = db.jobspipe_totals(conn)
+    return templates.TemplateResponse(request, "companies.html", context)
+
+
 @app.get("/companies")
 def companies(request: Request):
-    return templates.TemplateResponse(request, "companies.html", {})
+    return companies_page(request, {})
 
 
 @app.post("/companies")
@@ -119,7 +125,7 @@ def search_companies(request: Request):
         context = {"found": found, "lines": as_config(found)}
     except (ConfigError, DiscoveryError) as error:
         context = {"problem": str(error)}
-    return templates.TemplateResponse(request, "companies.html", context)
+    return companies_page(request, context)
 
 
 @app.post("/scan")

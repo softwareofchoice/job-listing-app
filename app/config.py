@@ -104,6 +104,11 @@ class Discovery(Section):
     max_requests: int = Field(20, ge=1, le=200)
 
 
+class JobsPipe(Section):
+    sources: Annotated[list[Literal["greenhouse", "lever", "ashby"]], EmptyList] = ["lever"]
+    max_jobs_per_day: int = Field(25, ge=0)
+
+
 class LLM(Section):
     provider: Literal["anthropic", "ollama"] = "anthropic"
     model: Text = "claude-opus-5-6"
@@ -137,6 +142,7 @@ class Config(Section):
         Boards()
     )
     discovery: Discovery = Discovery()
+    jobspipe: JobsPipe = JobsPipe()
     llm: LLM = LLM()
     weights: Weights = Weights()
 

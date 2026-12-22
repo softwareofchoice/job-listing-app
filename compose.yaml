@@ -15,6 +15,7 @@ services:
       # No value: each is passed through only when it is set in .env or your shell.
       ANTHROPIC_API_KEY:
       BRAVE_API_KEY:
+      JOBSPIPE_API_KEY:
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     volumes:

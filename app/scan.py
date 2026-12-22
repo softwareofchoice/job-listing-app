@@ -14,6 +14,7 @@ from app import db
 from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
 from app.company_index import IndexUnavailable, update_companies
 from app.config import CONFIG_PATH, Board, Config, ConfigError, load_config
+from app.jobspipe import JobsPipeError, find_companies
 from app.llm import (
     LLMUnavailable,
     RankingFailed,
@@ -89,6 +90,10 @@ class Scan:
                 self.problem(
                     f"Could not check for new companies ({error}). The next scan will try again."
                 )
+            try:
+                find_companies(self.conn, config)
+            except JobsPipeError as error:
+                self.problem(str(error))
         found = set(db.companies(self.conn))
         boards = boards_to_scan(config, sorted(found))
         own = {(source, board.board) for source, board in own_boards(config)}

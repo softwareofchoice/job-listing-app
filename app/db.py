@@ -1,6 +1,7 @@
 """Postgres access."""
 
 import os
+from datetime import datetime
 from pathlib import Path
 
 import psycopg
@@ -84,21 +85,61 @@ def index_was_read(conn, name: str) -> bool:
     return bool(conn.execute("SELECT 1 FROM company_indexes WHERE name = %s", [name]).fetchone())
 
 
+def add_companies(conn, boards: list[tuple[str, str]]) -> int:
+    """Returns how many were added. Any that had been dropped get another try."""
+    return conn.execute(
+        """
+        INSERT INTO companies (source, board)
+        SELECT * FROM unnest(%s::text[], %s::text[])
+        ON CONFLICT (source, lower(board)) DO UPDATE SET active = true, misses = 0
+            WHERE NOT companies.active
+        """,
+        [[source for source, _ in boards], [board for _, board in boards]],
+    ).rowcount
+
+
 def save_companies(conn, index: str, boards: list[tuple[str, str]]) -> int:
-    """Adds the companies in an index. Any that were dropped get another try."""
+    """Adds the companies in a Common Crawl index, and marks it as read."""
     with conn.transaction():
-        rows = conn.execute(
-            """
-            INSERT INTO companies (source, board)
-            SELECT * FROM unnest(%s::text[], %s::text[])
-            ON CONFLICT (source, lower(board)) DO UPDATE SET active = true, misses = 0
-                WHERE NOT companies.active
-            RETURNING 1
-            """,
-            [[source for source, _ in boards], [board for _, board in boards]],
-        )
+        added = add_companies(conn, boards)
         conn.execute("INSERT INTO company_indexes (name) VALUES (%s)", [index])
-        return rows.rowcount
+    return added
+
+
+def last_jobspipe_check(conn, source: str) -> datetime | None:
+    return conn.execute(
+        "SELECT max(checked_at) AS at FROM jobspipe_checks WHERE source = %s AND complete",
+        [source],
+    ).fetchone()["at"]
+
+
+def jobspipe_jobs_since(conn, start: datetime) -> int:
+    return conn.execute(
+        "SELECT coalesce(sum(jobs), 0)::int AS jobs FROM jobspipe_checks WHERE checked_at >= %s",
+        [start],
+    ).fetchone()["jobs"]
+
+
+def save_jobspipe_check(
+    conn, source: str, at: datetime, jobs: int, new_companies: int, complete: bool
+) -> None:
+    conn.execute(
+        """
+        INSERT INTO jobspipe_checks (source, checked_at, jobs, new_companies, complete)
+        VALUES (%s, %s, %s, %s, %s)
+        """,
+        [source, at, jobs, new_companies, complete],
+    )
+
+
+def jobspipe_totals(conn) -> list[dict]:
+    return conn.execute(
+        """
+        SELECT source, sum(jobs)::int AS jobs, sum(new_companies)::int AS new_companies,
+            max(checked_at) AS checked_at
+        FROM jobspipe_checks GROUP BY source ORDER BY source
+        """
+    ).fetchall()
 
 
 def record_company(conn, source: str, board: str, found: bool) -> None:

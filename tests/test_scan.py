@@ -3,6 +3,7 @@
 The tables in that database are emptied, so do not point it at your own data.
 """
 
+import json
 import os
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -11,7 +12,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import company_index, db, scan, schedule, web
+from app import company_index, db, jobspipe, scan, schedule, web
 from app.config import Board
 from app.llm import Fit, LLMUnavailable, RankingFailed
 from app.sources import BoardNotFound, Job, SourceError
@@ -68,12 +69,13 @@ def setup(tmp_path, monkeypatch):
     path.write_text(CONFIG)
     (tmp_path / "resume.txt").write_text("Backend engineer who writes Python. " * 5)
     monkeypatch.setenv("DATABASE_URL", URL)
+    monkeypatch.delenv("JOBSPIPE_API_KEY", raising=False)
     monkeypatch.setattr(scan, "CONFIG_PATH", path)
     monkeypatch.setattr(scan, "load_config", lambda: web_config(path))
     monkeypatch.setattr(web, "load_config", lambda: web_config(path))
     db.migrate()
     with db.connect() as conn:
-        conn.execute("TRUNCATE jobs, scans, companies, company_indexes")
+        conn.execute("TRUNCATE jobs, scans, companies, company_indexes, jobspipe_checks")
 
     boards = {"acme": [JOB], "other": []}
 
@@ -234,6 +236,113 @@ def test_company_list_problem_does_not_stop_the_scan(setup, monkeypatch):
     status, result = run()
     assert status == "done"
     assert "new companies (HTTP 503)" in result["problems"][0]
+
+
+JOBSPIPE = CONFIG.replace("use_built_in: false", "use_built_in: false, auto_update: true")
+
+
+@pytest.fixture
+def pipe(setup, monkeypatch):
+    """Answers JobsPipe requests from a list, and records what was asked."""
+    boards, _, path = setup
+    path.write_text(JOBSPIPE)
+    monkeypatch.setenv("JOBSPIPE_API_KEY", "key")
+    monkeypatch.setattr(scan, "update_companies", lambda _: 0)
+    monkeypatch.setattr(jobspipe.time, "sleep", lambda _: None)
+    answers, asked = [], []
+
+    def answer(request):
+        assert request.headers["authorization"] == "Bearer key"
+        asked.append(json.loads(request.content))
+        return answers.pop(0)
+
+    client = httpx.Client
+    monkeypatch.setattr(
+        jobspipe.httpx, "Client", lambda **_: client(transport=httpx.MockTransport(answer))
+    )
+    return boards, path, answers, asked
+
+
+def found(*urls, cursor=None, total=None, charged=None):
+    return httpx.Response(
+        200,
+        json={
+            "metadata": {
+                "next_cursor": cursor,
+                "total_results": total,
+                "credits_charged": len(urls) if charged is None else charged,
+            },
+            "data": [{"url": url} for url in urls],
+        },
+    )
+
+
+def test_jobspipe_adds_new_companies(pipe):
+    boards, _, answers, asked = pipe
+    boards["NewCo"] = [replace(JOB, source="lever", board="NewCo", company="Newco")]
+    lever = "https://jobs.lever.co"
+    answers.append(
+        found(f"{lever}/NewCo/1", f"{lever}/newco/2", f"{lever}/other/1", "https://e.com/x")
+    )
+    _, result = run()
+    assert result["problems"] == []
+    assert {job["company"] for job in jobs()} == {"Acme", "Newco"}  # Read in the same scan.
+    assert asked[0]["job_title_or"] == ["Backend Engineer"]
+    assert (asked[0]["source_or"], asked[0]["limit"]) == (["lever"], 25)
+    with db.connect() as conn:
+        [totals] = db.jobspipe_totals(conn)
+    assert (totals["jobs"], totals["new_companies"]) == (4, 1)
+
+    answers.append(found(f"{lever}/other/1", charged=0))
+    run()
+    with db.connect() as conn:
+        assert db.jobspipe_totals(conn)[0]["jobs"] == 4  # A repeat costs nothing.
+    assert asked[1]["limit"] == 21  # What is left of today's limit.
+    assert asked[1]["discovered_at_gte"] > asked[0]["discovered_at_gte"]
+    with TestClient(web.app, base_url="http://localhost") as client:
+        assert "Found through JobsPipe" in client.get("/companies").text
+
+
+def test_jobspipe_daily_limit(pipe):
+    _, path, answers, asked = pipe
+    path.write_text(JOBSPIPE + "jobspipe: {sources: [lever, ashby], max_jobs_per_day: 3}\n")
+    answers += [
+        found("https://e.com/1", "https://e.com/2", cursor="c", total=9),
+        found("https://e.com/3", cursor="d", total=9),
+    ]
+    _, result = run()
+    assert [(item["limit"], item.get("cursor")) for item in asked] == [(3, None), (1, "c")]
+    assert "more jobs (6 or more)" in result["problems"][0]
+    status, result = run()
+    assert (status, result["problems"], len(asked)) == ("done", [], 2)  # Used up for today.
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        (httpx.Response(401), "did not accept"),
+        (httpx.Response(402), "run out"),
+        (httpx.Response(500), "HTTP 500"),
+        (httpx.Response(200, json={"odd": 1}), "unexpected answer"),
+        (httpx.Response(200, text="<html>"), "unexpected answer"),
+    ],
+)
+def test_jobspipe_problems_do_not_stop_the_scan(pipe, answer, message):
+    _, _, answers, asked = pipe
+    answers += [answer, found()]
+    status, result = run()
+    assert status == "done"
+    assert message in result["problems"][0]
+    run()
+    # The period is asked for again, to within the time between the two scans.
+    first, second = (datetime.fromisoformat(item["discovered_at_gte"]) for item in asked)
+    assert second - first < timedelta(minutes=1)
+
+
+def test_jobspipe_is_skipped_without_a_key(pipe, monkeypatch):
+    monkeypatch.delenv("JOBSPIPE_API_KEY")
+    _, result = run()
+    assert (result["problems"], pipe[3]) == ([], [])
 
 
 def test_new_jobs(setup):

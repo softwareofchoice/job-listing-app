@@ -33,4 +33,21 @@
 <div class="card empty">No new companies found this time.</div>
 {% endif %}
 {% endif %}
+
+{% if jobspipe %}
+<section class="card detail">
+	<h2>Found through JobsPipe</h2>
+	<p>New companies are added to your list by themselves. Each job used costs one JobsPipe credit.</p>
+	<div class="scroll">
+		<table>
+			<thead><tr><th>Service</th><th>Jobs used</th><th>New companies</th><th>Last checked</th></tr></thead>
+			<tbody>
+				{% for item in jobspipe %}
+				<tr><td>{{ item.source|title }}</td><td>{{ item.jobs }}</td><td>{{ item.new_companies }}</td><td>{{ item.checked_at.strftime("%b %-d, %Y") }}</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+{% endif %}
 {% endblock %}

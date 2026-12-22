@@ -122,6 +122,22 @@ ordinary plans. Running it about once a week is plenty.
 It searches for the `titles` in your config. Each search uses up to `discovery.max_requests` Brave requests. Every
 title needs at least four, so two titles need 8 or more; with fewer, some titles or services are not searched.
 
+### Find new companies with JobsPipe
+
+Optional. [JobsPipe](https://jobspipe.dev) is a paid job search with some free credits to start. In each scan, the app
+asks it for new jobs with your titles and adds any new company to the self-updating list, so later scans read that
+company's own board for free. This mainly helps with Lever.
+
+1. Get a JobsPipe API key and add it to `.env` as `JOBSPIPE_API_KEY`.
+2. Restart the app with `docker compose up -d`. The next scan uses it.
+
+The first check looks back 7 days, and later ones cover the time since the last check. Each job costs one credit the
+first time it is returned in a month, even from a company you already have. `jobspipe.max_jobs_per_day` limits this.
+
+To see whether Greenhouse and Ashby are worth paying for, set `sources: [lever, greenhouse, ashby]` and
+`max_jobs_per_day: 100` for one scan. **Find companies** then shows the jobs used and new companies for each service.
+Remove the ones that find few new companies.
+
 ## Link to the job tracker
 
 **Track this job** opens [job-tracker](https://github.com/softwareofchoice/job-tracker) with the title, company and URL
