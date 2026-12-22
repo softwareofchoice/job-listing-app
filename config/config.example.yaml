@@ -5,16 +5,15 @@ resume: resume.pdf
 
 # Your years of relevant work experience, such as 5 or 2.5. The LLM compares this
 # with what each job asks for. Remove the line to let it judge from your resume.
-years_of_experience: 5
+years_of_experience: 4
 
 search:
   # Job titles you want. List close variants too: matching compares words, so
   # "Platform Engineer" will not find "Site Reliability Engineer" by itself.
   # Seniority words (senior, staff, ...) are ignored here; the LLM weighs those.
   titles:
-    - Backend Engineer
-    - Software Engineer
-    - Platform Engineer
+    - Data Engineer
+    - Data Analyst 
 
   # Skills to look for in the title and description.
   skills:
@@ -44,7 +43,7 @@ search:
 
 # Anything else the LLM should weigh, in plain words.
 preferences: |
-  I prefer small teams and backend work over frontend work.
+  I prefer small companies.
   I am looking for mid-level to senior roles.
 
 companies:
@@ -67,7 +66,7 @@ boards:
 # The "Find companies" page. It needs BRAVE_API_KEY in .env. Each search uses up
 # to this many Brave requests; 20 cost about $0.10 at $5 per 1,000.
 discovery:
-  max_requests: 20
+  max_requests: 1
 
 llm:
   # anthropic: Claude API. Needs ANTHROPIC_API_KEY in .env.
