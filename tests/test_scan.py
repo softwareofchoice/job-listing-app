@@ -69,7 +69,8 @@ def setup(tmp_path, monkeypatch):
     path.write_text(CONFIG)
     (tmp_path / "resume.txt").write_text("Backend engineer who writes Python. " * 5)
     monkeypatch.setenv("DATABASE_URL", URL)
-    monkeypatch.delenv("JOBSPIPE_API_KEY", raising=False)
+    for name in ("JOBSPIPE_API_KEY", "EMAIL_TO", "SMTP_HOST"):
+        monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(scan, "CONFIG_PATH", path)
     monkeypatch.setattr(scan, "load_config", lambda: web_config(path))
     monkeypatch.setattr(api, "load_config", lambda: web_config(path))
@@ -398,6 +399,33 @@ def test_only_one_scan_at_a_time(setup):
         scan.Scan()
     first.run()
     run()
+
+
+def test_emails_the_jobs_a_scan_found_first(setup, monkeypatch):
+    boards, _, path = setup
+    sent = []
+    monkeypatch.setattr(scan, "send_result", lambda result, jobs: sent.append((result, jobs)))
+    run()
+    boards["acme"] = [JOB, replace(JOB, external_id="2", title="Backend Engineer, Billing")]
+    run()
+    boards["acme"] = [JOB]
+    run()
+    titles = [[job["title"] for job in jobs] for _, jobs in sent]
+    assert titles == [["Backend Engineer"], ["Backend Engineer, Billing"], []]
+    assert sent[0][0]["status"] == "done"
+    assert sent[0][1][0]["fit"] == 90
+
+    path.write_text("resume: [")
+    run()
+    assert (sent[3][0]["status"], sent[3][1]) == ("failed", [])
+    assert "not valid YAML" in sent[3][0]["problems"][0]
+
+
+def test_email_problem_does_not_fail_the_scan(setup, monkeypatch):
+    monkeypatch.setenv("EMAIL_TO", "me@example.com")
+    status, result = run()
+    assert (status, result["status"]) == ("done", "done")
+    assert "Set SMTP_HOST and EMAIL_FROM" in result["problems"][0]
 
 
 def test_api(setup):

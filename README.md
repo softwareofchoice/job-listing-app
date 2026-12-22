@@ -45,6 +45,24 @@ With `daily_scan` set in the config, the app scans at that time every day while 
 starts again if it was off. Set `time_zone` to yours. Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
 first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
 
+### Email after each scan
+
+Optional. The email lists the 10 best jobs that the scan found for the first time, links to the postings, and says if
+anything went wrong. It is sent after every scan, also when nothing new was found or the scan stopped early.
+
+1. Choose an account to send from. Any service with SMTP works. Gmail needs 2-Step Verification and an
+   [app password](https://myaccount.google.com/apppasswords). Outlook.com can receive the emails, but does not let apps
+   send with a password.
+2. In `.env`, set `EMAIL_TO`, `SMTP_HOST`, `SMTP_USERNAME` and `SMTP_PASSWORD`, as shown in `.env.example`.
+3. Restart the API, then send yourself a test:
+
+   ```bash
+   docker compose up -d
+   docker compose exec app python -m app.notify
+   ```
+
+If an email cannot be sent, the scan is not affected and **Find jobs** shows why.
+
 ### Claude API
 
 Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY`. Your resume, preferences and the matching job postings are

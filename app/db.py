@@ -217,6 +217,22 @@ def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) 
     ).fetchall()
 
 
+def jobs_found_since(conn, weights: Weights, since: datetime, limit: int = 10) -> list[dict]:
+    """The best jobs first seen since then, each with the number found as "total"."""
+    return conn.execute(
+        f"""
+        SELECT title, company, location, url, salary, summary, {FIT} AS fit,
+            count(*) OVER () AS total
+        FROM jobs
+        WHERE active AND NOT hidden AND first_seen_at >= %(since)s
+        ORDER BY fit DESC NULLS LAST, title_match DESC, cardinality(matched_skills) DESC,
+            posted_at DESC NULLS LAST, id
+        LIMIT %(limit)s
+        """,
+        weights.model_dump() | {"since": since, "limit": limit},
+    ).fetchall()
+
+
 def count_new(conn) -> int:
     query = f"SELECT count(*) AS count FROM jobs WHERE active AND NOT hidden AND {NEW}"
     return conn.execute(query).fetchone()["count"]
