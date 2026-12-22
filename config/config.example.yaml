@@ -21,6 +21,10 @@ search:
     - PostgreSQL
     - Docker
     - Kubernetes
+    - SQL
+    - Kotlin
+    - JavaScript
+    - TypeScript
 
   # How close a title must be, from 0 to 1. 1 needs every word of a title above.
   min_title_match: 0.75
@@ -33,10 +37,12 @@ search:
     - Manager
     - Director
     - Intern
+    - Staff
+    - Lead
 
   # Keep only jobs whose location contains one of these. Leave empty for anywhere.
   # Use "Remote" to match remote jobs.
-  locations: []
+  locations: ["Chicago", "Remote, US", "Remote - US", "New York, NY"]
 
   # Only jobs posted within this many days. Remove the line for no limit.
   max_age_days: 7
