@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Find companies · Job Listings{% endblock %}
+{% block main %}
+<h1>Find companies</h1>
+<p>Searches the web for your job titles on Greenhouse, Lever and Ashby, and lists companies you are not searching yet. This can take a minute and uses your Brave Search credit.</p>
+<form method="post" action="/companies">
+	<button class="button">Search for companies</button>
+</form>
+
+{% if problem %}<div class="notice problem">{{ problem }}</div>{% endif %}
+
+{% if found is defined %}
+{% if found %}
+<section class="card detail">
+	<h2>{{ found|length }} new compan{{ "y" if found|length == 1 else "ies" }}</h2>
+	<div class="scroll">
+		<table>
+			<thead><tr><th>Company</th><th>Service</th><th>Open jobs</th><th>Matching you</th></tr></thead>
+			<tbody>
+				{% for item in found %}
+				<tr><td>{{ item.company }}</td><td>{{ item.source|title }}</td><td>{{ item.open_jobs }}</td><td>{{ item.matches }}</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+<section class="card detail">
+	<h2>Add them to your list</h2>
+	<p>Copy the ones you want under <code>boards:</code> in config.yaml. If a service is already listed there, add only the lines starting with a dash to it, replacing <code>[]</code> if present. This list is not saved, so copy it before leaving the page.</p>
+	<pre>{{ lines }}</pre>
+</section>
+{% else %}
+<div class="card empty">No new companies found this time.</div>
+{% endif %}
+{% endif %}
+{% endblock %}

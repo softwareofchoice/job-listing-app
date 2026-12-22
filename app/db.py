@@ -104,7 +104,8 @@ FIT = """round((title_score * %(title)s + skills_score * %(skills)s
     / (%(title)s + %(skills)s + %(experience)s + %(preferences)s))::int"""
 
 
-def list_jobs(conn, weights: Weights, search: str, show: str) -> list[dict]:
+def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) -> list[dict]:
+    """The best jobs. Each row also has the total number found, as "total"."""
     where = {
         "open": "active AND NOT hidden",
         "hidden": "hidden",
@@ -113,13 +114,16 @@ def list_jobs(conn, weights: Weights, search: str, show: str) -> list[dict]:
     pattern = "%" + search.replace("\\", r"\\").replace("%", r"\%").replace("_", r"\_") + "%"
     return conn.execute(
         f"""
-        SELECT *, {FIT} AS fit FROM jobs
+        SELECT id, title, company, location, url, salary, posted_at, matched_skills, hidden,
+            summary, {FIT} AS fit, count(*) OVER () AS total
+        FROM jobs
         WHERE {where} AND (title ILIKE %(pattern)s OR company ILIKE %(pattern)s
             OR location ILIKE %(pattern)s)
         ORDER BY fit DESC NULLS LAST, title_match DESC, cardinality(matched_skills) DESC,
             posted_at DESC NULLS LAST, id
+        LIMIT %(limit)s
         """,
-        weights.model_dump() | {"pattern": pattern},
+        weights.model_dump() | {"pattern": pattern, "limit": limit},
     ).fetchall()
 
 

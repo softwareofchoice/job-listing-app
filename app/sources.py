@@ -2,6 +2,7 @@
 
 import html
 import re
+import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from html.parser import HTMLParser
@@ -13,6 +14,10 @@ from app.config import Board
 
 
 class SourceError(Exception):
+    pass
+
+
+class BoardNotFound(SourceError):
     pass
 
 
@@ -89,7 +94,7 @@ def parse_greenhouse(data: dict, board: Board) -> list[Job]:
             board=board.board,
             external_id=str(job["id"]),
             title=tidy(job["title"]),
-            company=board.name or job.get("company_name") or _company(board),
+            company=board.name or tidy(job.get("company_name") or "") or _company(board),
             location=(job.get("location") or {}).get("name") or "",
             url=_web_url(job["absolute_url"]),
             # Greenhouse returns HTML that has itself been escaped.
@@ -182,13 +187,23 @@ SOURCES = {
 }
 
 
+def _retry_delay(response: httpx.Response) -> float:
+    try:
+        return min(max(float(response.headers["retry-after"]), 1), 30)
+    except (KeyError, ValueError):
+        return 5
+
+
 def fetch_jobs(client: httpx.Client, source: str, board: Board) -> list[Job]:
     url, parse = SOURCES[source]
     label = f"{source} board '{board.board}'"
     try:
         response = client.get(url.format(board=board.board))
+        if response.status_code == 429:
+            time.sleep(_retry_delay(response))
+            response = client.get(url.format(board=board.board))
         if response.status_code == 404:
-            raise SourceError(f"No {label} exists. Check the name in config.yaml.")
+            raise BoardNotFound(f"No {label} exists. Check the name in config.yaml.")
         response.raise_for_status()
         return parse(response.json(), board)
     except httpx.HTTPStatusError as error:

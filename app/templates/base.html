@@ -11,11 +11,14 @@
 	<body>
 		<header>
 			<a class="brand" href="/">Job Listings</a>
-			<form method="post" action="/scan">
-				<button class="button" {% if scan and scan.status == "running" %}disabled{% endif %}>
-					{{ "Scanning…" if scan and scan.status == "running" else "Scan now" }}
-				</button>
-			</form>
+			<nav>
+				<a href="/companies">Find companies</a>
+				<form method="post" action="/scan">
+					<button class="button" {% if scan and scan.status == "running" %}disabled{% endif %}>
+						{{ "Scanning…" if scan and scan.status == "running" else "Scan now" }}
+					</button>
+				</form>
+			</nav>
 		</header>
 		<main>{% block main %}{% endblock %}</main>
 	</body>

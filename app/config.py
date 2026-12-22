@@ -57,11 +57,14 @@ class Boards(Section):
     lever: BoardList = []
     ashby: BoardList = []
 
-    @model_validator(mode="after")
-    def at_least_one(self):
-        if not (self.greenhouse or self.lever or self.ashby):
-            raise ValueError("list at least one company board")
-        return self
+
+class Companies(Section):
+    use_built_in: bool = True
+    exclude: TextList = []
+
+
+class Discovery(Section):
+    max_requests: int = Field(20, ge=1, le=200)
 
 
 class LLM(Section):
@@ -90,14 +93,37 @@ class Config(Section):
     years_of_experience: float | None = Field(None, ge=0, le=70)
     search: Search
     preferences: str = ""
-    boards: Boards
+    companies: Companies = Companies()
+    # "boards:" with every entry commented out is null in YAML.
+    boards: Annotated[Boards, BeforeValidator(lambda value: {} if value is None else value)] = (
+        Boards()
+    )
+    discovery: Discovery = Discovery()
     llm: LLM = LLM()
     weights: Weights = Weights()
+
+    @model_validator(mode="after")
+    def something_to_search(self):
+        boards = self.boards
+        if not (self.companies.use_built_in or boards.greenhouse or boards.lever or boards.ashby):
+            raise ValueError("list at least one board, or set companies.use_built_in to true")
+        return self
+
+
+class StrictLoader(yaml.SafeLoader):
+    """Reports repeated settings. YAML would otherwise keep only the last one, silently."""
+
+    def construct_mapping(self, node, deep=False):
+        names = [key.value for key, _ in node.value]
+        for name in names:
+            if names.count(name) > 1:
+                raise yaml.YAMLError(f"'{name}' appears twice in the same section; combine them.")
+        return super().construct_mapping(node, deep)
 
 
 def load_config(path: Path = CONFIG_PATH) -> Config:
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml.load(path.read_text(encoding="utf-8"), Loader=StrictLoader)
     except FileNotFoundError:
         raise ConfigError(
             f"{path} not found. Copy config/config.example.yaml to config/config.yaml and edit it."

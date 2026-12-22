@@ -39,26 +39,35 @@ search:
   # Use "Remote" to match remote jobs.
   locations: []
 
-  # Skip jobs posted longer ago than this. Remove the line for no limit.
-  max_age_days: 60
+  # Only jobs posted within this many days. Remove the line for no limit.
+  max_age_days: 7
 
 # Anything else the LLM should weigh, in plain words.
 preferences: |
   I prefer small teams and backend work over frontend work.
   I am looking for mid-level to senior roles.
 
-# Company job boards to search. Use the name from the board's address:
+companies:
+  # Search the companies in app/companies.yaml, several hundred of them.
+  use_built_in: true
+
+  # Companies to leave out, such as your current employer.
+  exclude: []
+
+# Other companies to search as well. Use the name from the board's address:
 #   job-boards.greenhouse.io/gitlab  ->  gitlab
 #   jobs.lever.co/palantir           ->  palantir
 #   jobs.ashbyhq.com/ashby           ->  ashby
 # To show a different company name: {board: acme-inc, name: Acme}
 boards:
-  greenhouse:
-    - gitlab
-  lever:
-    - palantir
-  ashby:
-    - ashby
+  greenhouse: []
+  lever: []
+  ashby: []
+
+# The "Find companies" page. It needs BRAVE_API_KEY in .env. Each search uses up
+# to this many Brave requests; 20 cost about $0.10 at $5 per 1,000.
+discovery:
+  max_requests: 20
 
 llm:
   # anthropic: Claude API. Needs ANTHROPIC_API_KEY in .env.

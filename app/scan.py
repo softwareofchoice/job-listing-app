@@ -11,7 +11,8 @@ from datetime import UTC, datetime
 import httpx
 
 from app import db
-from app.config import CONFIG_PATH, Config, ConfigError, load_config
+from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
+from app.config import CONFIG_PATH, Board, Config, ConfigError, load_config
 from app.llm import (
     LLMUnavailable,
     RankingFailed,
@@ -20,9 +21,18 @@ from app.llm import (
     create_ranker,
     ranking_key,
 )
-from app.matching import match_job
+from app.matching import Match, match_job
 from app.resume import read_resume
-from app.sources import SourceError, fetch_jobs
+from app.sources import BoardNotFound, Job, SourceError, fetch_jobs
+
+BOARDS_AT_ONCE = 4
+
+
+def summary(names: list[str]) -> str:
+    """Names the first few, so one outage does not fill the page."""
+    names = sorted(names, key=str.casefold)
+    extra = len(names) - 10
+    return ", ".join(names[:10]) + (f" and {extra} more" if extra > 0 else "")
 
 
 class ScanRunning(Exception):
@@ -71,35 +81,58 @@ class Scan:
 
     def fetch(self, config: Config) -> bool:
         """Returns whether at least one board could be read."""
-        boards = [
-            (source, board)
-            for source in ("greenhouse", "lever", "ashby")
-            for board in getattr(config.boards, source)
-        ]
+        boards = boards_to_scan(config)
+        own = {(source, board.board) for source, board in own_boards(config)}
         db.deactivate_other_boards(self.conn, [(source, board.board) for source, board in boards])
+        self.update(boards_total=len(boards))
         now = datetime.now(UTC)
-        fetched = matched = succeeded = 0
-        with (
-            httpx.Client(timeout=60, follow_redirects=True) as client,
-            ThreadPoolExecutor(4) as pool,
-        ):
-            tasks = {pool.submit(fetch_jobs, client, *item): item for item in boards}
-            for task in as_completed(tasks):
-                source, board = tasks[task]
-                try:
-                    jobs = task.result()
-                except SourceError as error:
-                    # Jobs already stored for this board stay as they are.
-                    self.problem(str(error))
-                    continue
-                matches = [
-                    (job, match) for job in jobs if (match := match_job(job, config.search, now))
-                ]
-                db.save_board(self.conn, source, board.board, matches)
-                succeeded += 1
-                fetched += len(jobs)
-                matched += len(matches)
-                self.update(fetched=fetched, matched=matched)
+        fetched = matched = done = succeeded = 0
+        gone: list[str] = []
+        unread: list[str] = []
+
+        def read(source: str, board: Board) -> tuple[int, list[tuple[Job, Match]]]:
+            jobs = fetch_jobs(client, source, board)
+            # Filtering here means the many jobs that do not match are not kept in memory.
+            return len(jobs), [
+                (job, match)
+                for job in jobs
+                if not is_excluded(config, job.company)
+                and (match := match_job(job, config.search, now))
+            ]
+
+        # Each service gets its own few workers, so none receives many requests at once.
+        pools = {source: ThreadPoolExecutor(BOARDS_AT_ONCE) for source in SOURCES}
+        try:
+            with httpx.Client(timeout=60, follow_redirects=True) as client:
+                tasks = {pools[item[0]].submit(read, *item): item for item in boards}
+                for task in as_completed(tasks):
+                    source, board = tasks.pop(task)
+                    done += 1
+                    try:
+                        count, matches = task.result()
+                    except SourceError as error:
+                        missing = isinstance(error, BoardNotFound)
+                        if missing:
+                            db.save_board(self.conn, source, board.board, [])
+                        # For other errors, jobs already stored for the board stay as they are.
+                        if (source, board.board) in own:
+                            self.problem(str(error))
+                        else:
+                            (gone if missing else unread).append(board.name or board.board)
+                    else:
+                        db.save_board(self.conn, source, board.board, matches)
+                        succeeded += 1
+                        fetched += count
+                        matched += len(matches)
+                    self.update(boards_done=done, fetched=fetched, matched=matched)
+        finally:
+            for pool in pools.values():
+                pool.shutdown(cancel_futures=True)
+
+        if unread:
+            self.problem(f"Could not read {summary(unread)}. The next scan will try again.")
+        if gone:
+            self.problem(f"No longer on their job board, so skipped: {summary(gone)}.")
         return succeeded > 0
 
     def rank(self, config: Config, resume: str) -> None:
@@ -180,7 +213,8 @@ def main() -> int:
     with db.connect() as conn:
         result = db.latest_scan(conn)
     print(
-        f"Scan {status}: {result['fetched']} jobs read, {result['matched']} matched, "
+        f"Scan {status}: {result['boards_done']} of {result['boards_total']} companies checked, "
+        f"{result['fetched']} jobs read, {result['matched']} matched, "
         f"{result['ranked']} of {result['to_rank']} ranked."
     )
     return 0 if status == "done" else 1

@@ -12,8 +12,9 @@ services:
       DATABASE_URL: postgres://joblistings:${POSTGRES_PASSWORD:-joblistings}@db:5432/joblistings
       TRACKER_URL: ${TRACKER_URL:-http://localhost:3000}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
-      # No value: passed through only when it is set in .env or your shell.
+      # No value: each is passed through only when it is set in .env or your shell.
       ANTHROPIC_API_KEY:
+      BRAVE_API_KEY:
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     volumes:

@@ -10,10 +10,10 @@
 {% if scan %}
 <div class="notice">
 	{% if scan.status == "running" %}
-	Scanning: {{ scan.fetched }} jobs read, {{ scan.matched }} matched{% if scan.to_rank %}, {{ scan.ranked }} of {{ scan.to_rank }} ranked{% endif %}.
+	Scanning: {{ scan.boards_done }} of {{ scan.boards_total }} companies checked, {{ scan.fetched }} jobs read, {{ scan.matched }} matched{% if scan.to_rank %}, {{ scan.ranked }} of {{ scan.to_rank }} ranked{% endif %}.
 	{% else %}
 	Last scan {{ "finished" if scan.status == "done" else "stopped early" }} {{ scan.finished_at.strftime("%b %-d, %Y %H:%M %Z") }}:
-	{{ scan.fetched }} jobs read, {{ scan.matched }} matched, {{ scan.ranked }} of {{ scan.to_rank }} ranked.
+	{{ scan.boards_done }} companies checked, {{ scan.fetched }} jobs read, {{ scan.matched }} matched, {{ scan.ranked }} of {{ scan.to_rank }} ranked.
 	{% endif %}
 	{% if scan.problems %}
 	<ul class="problem">{% for problem in scan.problems %}<li>{{ problem }}</li>{% endfor %}</ul>
@@ -29,14 +29,14 @@
 		{% endfor %}
 	</select>
 	<button class="button secondary">Apply</button>
-	<span class="muted">{{ jobs|length }} job{{ "" if jobs|length == 1 else "s" }}</span>
+	<span class="muted">{% set total = jobs[0].total if jobs else 0 %}{% if total > jobs|length %}Best {{ jobs|length }} of {{ total }} jobs{% else %}{{ total }} job{{ "" if total == 1 else "s" }}{% endif %}</span>
 </form>
 
 {% if not jobs %}
 <div class="card empty">
 	{% if q or show != "open" %}No jobs here. <a href="/">Show all open jobs</a>
-	{% elif not scan %}No jobs yet. Choose “Scan now” to search your boards.
-	{% else %}No jobs match your settings. Try more titles or a lower min_title_match in config.yaml.{% endif %}
+	{% elif not scan %}No jobs yet. Choose “Scan now” to search the company boards.
+	{% else %}No jobs match your settings. Try more titles, a longer max_age_days or a lower min_title_match in config.yaml.{% endif %}
 </div>
 {% endif %}
 

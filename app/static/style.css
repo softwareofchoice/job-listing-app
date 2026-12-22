@@ -20,6 +20,7 @@ a { color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 header { display: flex; align-items: center; justify-content: space-between; padding: 0.75rem max(1rem, calc((100% - 60rem) / 2)); background: var(--surface); border-bottom: 1px solid var(--border); }
+header nav { display: flex; align-items: center; gap: 1rem; }
 .brand { color: inherit; font-size: 1.125rem; font-weight: 700; text-decoration: none; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 62rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
@@ -50,6 +51,10 @@ input, select { min-width: 0; padding: 0.5rem 0.75rem; border: 1px solid var(--b
 .skills span { padding: 0 0.5rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.875rem; }
 
 .detail { display: grid; gap: 0.75rem; padding: 1.25rem; }
+.detail pre { margin: 0; padding: 0.75rem 1rem; overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--border); text-align: left; }
 .detail ul { margin: 0; padding-left: 1.25rem; }
 .scores { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin: 0; }
 .scores dt { color: var(--muted); font-size: 0.875rem; }

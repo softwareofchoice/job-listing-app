@@ -1,0 +1,475 @@
+# Companies searched by default. Each board was live when it was added.
+# The part before the colon is the name in the board's address.
+
+greenhouse:
+  adyen: Adyen
+  affirm: Affirm
+  airbnb: Airbnb
+  airtable: Airtable
+  akunacapital: Akuna Capital
+  algolia: Algolia
+  alphasense: AlphaSense
+  anthropic: Anthropic
+  applovin: AppLovin
+  appsflyer: AppsFlyer
+  aqr: AQR
+  asana: Asana
+  assemblyai: AssemblyAI
+  astranis: Astranis
+  attentive: Attentive
+  axios: Axios
+  axon: Axon
+  betterment: Betterment
+  bird: Bird
+  bitgo: BitGo
+  bitwarden: Bitwarden
+  blend: Blend
+  blockchain: Blockchain.com
+  bloomreach: Bloomreach
+  branch: Branch
+  braze: Braze
+  brex: Brex
+  bridgewater89: Bridgewater Associates
+  buildkite: Buildkite
+  buzzfeed: BuzzFeed
+  cabify: Cabify
+  calm: Calm
+  canonical: Canonical
+  capellaspace: Capella Space
+  carta: Carta
+  celonis: Celonis
+  checkr: Checkr
+  chime: Chime
+  circleci: CircleCI
+  cloudflare: Cloudflare
+  cockroachlabs: Cockroach Labs
+  codeforamerica: Code for America
+  coinbase: Coinbase
+  collectivehealth: Collective Health
+  collibra: Collibra
+  consensys: Consensys
+  contentful: Contentful
+  contentstack: Contentstack
+  coreweave: CoreWeave
+  cultureamp: Culture Amp
+  customerio: Customer.io
+  dashlane: Dashlane
+  databricks: Databricks
+  datadog: Datadog
+  dataiku: Dataiku
+  deliveroo: Deliveroo
+  descript: Descript
+  discord: Discord
+  doordashusa: DoorDash
+  dremio: Dremio
+  dropbox: Dropbox
+  drweng: DRW
+  duolingo: Duolingo
+  elastic: Elastic
+  epicgames: Epic Games
+  esri: Esri
+  ethoslife: Ethos Life
+  everlane: Everlane
+  expel: Expel
+  faire: Faire
+  fanduel: FanDuel
+  fastly: Fastly
+  figma: Figma
+  fireblocks: Fireblocks
+  fivetran: Fivetran
+  flatironhealth: Flatiron Health
+  flexport: Flexport
+  flowtraders: Flow Traders
+  formlabs: Formlabs
+  fourkites: FourKites
+  galaxydigitalservices: Galaxy
+  gemini: Gemini
+  ginkgobioworks: Ginkgo Bioworks
+  gitlab: GitLab
+  glossier: Glossier
+  gocardless: GoCardless
+  gongio: Gong
+  grafanalabs: Grafana Labs
+  groww: Groww
+  gusto: Gusto
+  harrys: "Harry's"
+  hippo70: Hippo Insurance
+  huntress: Huntress Labs
+  imc: IMC
+  inflectionai: Inflection AI
+  instacart: Instacart
+  intercom: Intercom
+  intersystems: InterSystems
+  janestreet: Jane Street
+  jfrog: JFrog
+  jumptrading: Jump Trading
+  justworks: Justworks
+  keepersecurity: Keeper Security
+  khanacademy: Khan Academy
+  klaviyo: Klaviyo
+  komodohealth: Komodo Health
+  lattice: Lattice
+  launchdarkly: LaunchDarkly
+  lucidmotors: Lucid Motors
+  lucidsoftware: Lucid Software
+  lyft: Lyft
+  markforged: Markforged
+  mattermost: Mattermost
+  mixpanel: Mixpanel
+  modernhealth: Modern Health
+  mongodb: MongoDB
+  monzo: Monzo
+  mozilla: Mozilla
+  n26: N26
+  netlify: Netlify
+  netskope: Netskope
+  newrelic: New Relic
+  nextdoor: Nextdoor
+  nextinsurance66: ERGO NEXT Insurance
+  ngrokinc: ngrok
+  nuro: Nuro
+  okta: Okta
+  omadahealth: Omada Health
+  oscar: Oscar Health
+  otter: Otter
+  oura: ŌURA
+  pagerduty: PagerDuty
+  pathai: PathAI
+  payoneer: Payoneer
+  peloton: Peloton
+  pendo: Pendo
+  pinterest: Pinterest
+  planetlabs: Planet
+  planetscale: PlanetScale
+  point72: Point72
+  postscript: Postscript
+  prizepicks: PrizePicks
+  project44: project44
+  pubmatic: PubMatic
+  purestorage: Everpure
+  recursionpharmaceuticals: Recursion
+  reddit: Reddit
+  relativity: Relativity Space
+  riotgames: Riot Games
+  ripple: Ripple
+  robinhood: Robinhood
+  roblox: Roblox
+  rocketlab: Rocket Lab
+  roku: Roku
+  rubrik: Rubrik
+  salesloft: Salesloft
+  sambanovasystems: SambaNova
+  samsara: Samsara
+  scaleai: Scale AI
+  seatgeek: SeatGeek
+  sendbird: Sendbird
+  sentinellabs: SentinelOne
+  sigmacomputing: Sigma Computing
+  simplisafe: SimpliSafe
+  singlestore: SingleStore
+  smartsheet: Smartsheet
+  snorkelai: Snorkel AI
+  sofi: SoFi
+  sourcegraph91: Sourcegraph
+  spacex: SpaceX
+  speechify: Speechify
+  squarespace: Squarespace
+  stabilityai: Stability AI
+  starburst: Starburst
+  stitchfix: Stitch Fix
+  stockx: StockX
+  storyblok: Storyblok
+  stripe: Stripe
+  stubhubinc: StubHub
+  sumologic: Sumo Logic
+  sumup: SumUp
+  sweetgreen: sweetgreen
+  taboola: Taboola
+  tailscale: Tailscale
+  talkspace: Talkspace
+  tanium: Tanium
+  thetradedesk: The Trade Desk
+  tide: Tide
+  toast: Toast
+  towerresearchcapital: Tower Research Capital
+  tripadvisor: Tripadvisor
+  trustpilot: Trustpilot
+  tubi: Tubi
+  tulip: Tulip Interfaces
+  twilio: Twilio
+  twitch: Twitch
+  typeform: Typeform
+  upstart: Upstart
+  veeamsoftware: Veeam Software
+  veracyte: Veracyte
+  vercel: Vercel
+  verkada: Verkada
+  via: Via
+  virtu: Virtu Financial
+  voxmedia: Vox Media Group
+  vts: VTS
+  waymo: Waymo
+  wikimedia: Wikimedia Foundation
+  wise: Wise
+  wizinc: Wiz
+  wolt: Wolt
+  workato: Workato
+  worldquant: WorldQuant
+  wrike: Wrike
+  yext: Yext
+  yotpo: Yotpo
+  yugabyte: Yugabyte
+  zoominfo: ZoomInfo
+  zscaler: Zscaler
+
+lever:
+  acceldata: Acceldata
+  activecampaign: ActiveCampaign
+  anchorage: Anchorage
+  arcadia: Arcadia
+  belvederetrading: Belvedere Trading
+  binance: Binance
+  blablacar: BlaBlaCar
+  bluelightconsulting: Blue Light Consulting
+  certik: CertiK
+  contentsquare: Contentsquare
+  coupa: Coupa
+  cred: CRED
+  employ: Employ
+  entrata: Entrata
+  extremenetworks: Extreme Networks
+  farfetch: Farfetch
+  finix: Finix
+  floqast: FloQast
+  fullscript: Fullscript
+  gohighlevel: HighLevel
+  gopuff: Gopuff
+  greenlight: Greenlight
+  hermeus: Hermeus
+  hevodata: Hevo Data
+  houzz: Houzz
+  includedhealth: Included Health
+  ion: ION
+  jamcity: Jam City
+  jumpcloud: JumpCloud
+  kavak: Kavak
+  levelai: Level AI
+  logrocket: LogRocket
+  malt: Malt
+  matchgroup: Match Group
+  meesho: Meesho
+  metabase: Metabase
+  mindtickle: Mindtickle
+  neon: Neon
+  ninjavan: Ninja Van
+  nium: Nium
+  offchainlabs: Offchain Labs
+  olo: Olo
+  outreach: Outreach
+  palantir: Palantir
+  paytm: Paytm
+  peerspace: Peerspace
+  pigment: Pigment
+  plume: Plume
+  pointclickcare: PointClickCare
+  rigetti: Rigetti
+  ro: Ro
+  rover: Rover
+  saviynt: Saviynt
+  sila: Sila
+  sonarsource: Sonar
+  swile: Swile
+  sysdig: Sysdig
+  tala: Tala
+  theathletic: The Athletic
+  thinkahead: AHEAD
+  toptal: Toptal
+  trendyol: Trendyol
+  veepee: Veepee
+  veeva: Veeva
+  vrchat: VRChat
+  waveapps: Wave
+  wealthfront: Wealthfront
+  weride: WeRide
+  zensurance: Zensurance
+  zeta: Zeta
+  zoox: Zoox
+  zopa: Zopa
+
+ashby:
+  "1x": "1X"
+  abridge: Abridge
+  airbyte: Airbyte
+  airwallex: Airwallex
+  alan: Alan
+  alchemy: Alchemy
+  alma: Alma
+  ambiencehealthcare: Ambience Healthcare
+  ankorstore: Ankorstore
+  antares: Antares
+  anyscale: Anyscale
+  apollo: Apollo
+  ashby: Ashby
+  attio: Attio
+  base-power: Base Power
+  baseten: Baseten
+  benchling: Benchling
+  blacksmith: Blacksmith
+  bland: Bland
+  buffer: Buffer
+  camber: Camber
+  candidhealth: Candid Health
+  cape: Cape
+  cartesia: Cartesia
+  cerebras: Cerebras
+  circle: Circle
+  clearco: Clearco
+  clerk: Clerk
+  coderabbit: CodeRabbit
+  cognition: Cognition
+  cohere: Cohere
+  column: Column
+  commure: Commure
+  crusoe: Crusoe
+  decagon: Decagon
+  deepgram: Deepgram
+  deepl: DeepL
+  deliveroo: Deliveroo
+  depot: Depot
+  docker: Docker
+  drata: Drata
+  dune: Dune
+  dust: Dust
+  e2b: E2B
+  eightsleep: Eight Sleep
+  elevenlabs: ElevenLabs
+  elliptic: Elliptic
+  etched: Etched
+  exa: Exa
+  factory: Factory
+  fathom: Fathom
+  firecrawl: Firecrawl
+  flip: Flip
+  formenergy: Form Energy
+  gamma: Gamma
+  granola: Granola
+  greptile: Greptile
+  handshake: Handshake
+  harvey: Harvey
+  headway: Headway
+  helsing: Helsing
+  hex: Hex
+  hightouch: Hightouch
+  juro: Juro
+  kalshi: Kalshi
+  kindred: Kindred
+  kit: Kit
+  ladder: Ladder
+  lambda: Lambda
+  langchain: LangChain
+  legora: Legora
+  lightdash: Lightdash
+  lightspark: Lightspark
+  linear: Linear
+  linkup: Linkup
+  livekit: LiveKit
+  llamaindex: LlamaIndex
+  lovable: Lovable
+  magic: Magic
+  matter-labs: Matter Labs
+  maven: Maven
+  mercor: Mercor
+  middesk: Middesk
+  mintlify: Mintlify
+  miro: Miro
+  modal: Modal
+  moderntreasury: Modern Treasury
+  montecarlodata: Monte Carlo
+  multiverse: Multiverse
+  n8n: n8n
+  nabla: Nabla
+  neofinancial: Neo Financial
+  neon: Neon
+  northwoodspace: Northwood Space
+  notion: Notion
+  omni: Omni
+  opal: Opal
+  openai: OpenAI
+  opensea: OpenSea
+  oyster: Oyster
+  paddle: Paddle
+  paradigm: Paradigm
+  parallel: Parallel
+  parloa: Parloa
+  patreon: Patreon
+  perplexity: Perplexity
+  persona: Persona
+  phantom: Phantom
+  photoroom: Photoroom
+  physicalintelligence: Physical Intelligence
+  pika: Pika
+  pinecone: Pinecone
+  plaid: Plaid
+  plain: Plain
+  polymarket: Polymarket
+  poolside: Poolside
+  posthog: PostHog
+  prefect: Prefect
+  quora: Quora
+  radiant: Radiant
+  railway: Railway
+  ramp: Ramp
+  reducto: Reducto
+  render: Render
+  replit: Replit
+  replo: Replo
+  resend: Resend
+  rime: Rime
+  river: River
+  rogo: Rogo
+  runpod: Runpod
+  runway: Runway
+  sardine: Sardine
+  saronic: Saronic
+  secureframe: Secureframe
+  semgrep: Semgrep
+  sentry: Sentry
+  sesame: Sesame
+  sfcompute: SF Compute
+  sierra: Sierra
+  skydio: Skydio
+  snowflake: Snowflake
+  socket: Socket
+  speak: Speak
+  speakeasy: Speakeasy
+  stigg: Stigg
+  strava: Strava
+  substack: Substack
+  succinct: Succinct
+  suno: Suno
+  supabase: Supabase
+  swan: Swan
+  synthesia: Synthesia
+  tavus: Tavus
+  tennr: Tennr
+  tldraw: Tldraw
+  unify: Unify
+  uniswap: Uniswap
+  unit: Unit
+  unstructured: Unstructured
+  vanta: Vanta
+  vapi: Vapi
+  vastai: Vast.ai
+  virtahealth: Virta Health
+  warp: Warp
+  watershed: Watershed
+  wayve: Wayve
+  wealthsimple: Wealthsimple
+  weaviate: Weaviate
+  webflow: Webflow
+  whoop: WHOOP
+  whop: Whop
+  workos: WorkOS
+  writer: Writer
+  zapier: Zapier
+  zip: Zip

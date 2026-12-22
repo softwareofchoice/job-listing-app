@@ -1,10 +1,10 @@
 # job-listing-app
 
-Finds open jobs on company Greenhouse, Lever and Ashby boards, keeps the ones whose title and skills match what you
+Finds recent jobs on the Greenhouse, Lever and Ashby boards of several hundred companies, keeps the ones whose title and skills match what you
 want, and has an LLM rank them by how well they fit your resume.
 
-1. **Fetch:** reads every open job from the company boards you list.
-2. **Match:** compares titles and skills with your settings. No LLM is used, so this step is free.
+1. **Fetch:** reads the open jobs of every company on the list. These services publish jobs one company at a time.
+2. **Match:** keeps jobs posted in your time frame whose titles and skills match your settings. No LLM is used, so this step is free.
 3. **Rank:** the LLM scores each match from 0 to 100 on title, skills, experience (including your years) and
    preferences, and says where you fit and what may be missing. The overall fit is an average using the weights you choose.
 
@@ -58,6 +58,16 @@ docker compose exec ollama ollama pull qwen3:8b
 In Docker, Ollama uses the CPU unless you set up GPU access, which can take minutes per job. If you already run Ollama
 directly on your computer, set `OLLAMA_URL=http://host.docker.internal:11434` in `.env` and leave out
 `--profile local-llm`.
+
+## Companies
+
+`app/companies.yaml` holds the built-in list. In `config/config.yaml` you can add companies under `boards`, leave some
+out with `companies.exclude`, or search only your own with `use_built_in: false`. A scan tells you when a company is no
+longer on its job board.
+
+**Find companies** in the app is optional. It uses [Brave Search](https://brave.com/search/api) to look for your job
+titles on the three services, checks each new company's board, and shows the lines to paste into your config. It needs
+`BRAVE_API_KEY` in `.env`. Results are not saved, because Brave's terms do not allow storing them on ordinary plans.
 
 ## Link to the job tracker
 

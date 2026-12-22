@@ -10,8 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import db, scan, web
+from app.config import Board
 from app.llm import Fit, LLMUnavailable, RankingFailed
-from app.sources import Job, SourceError
+from app.sources import BoardNotFound, Job, SourceError
 
 URL = os.environ.get("TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL is not set")
@@ -19,6 +20,7 @@ pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL is not set")
 CONFIG = """
 resume: resume.txt
 search: {titles: [Backend Engineer], skills: [Python]}
+companies: {use_built_in: false}
 boards: {greenhouse: [acme], lever: [other]}
 llm: {max_jobs_per_scan: 2}
 """
@@ -144,6 +146,35 @@ def test_closed_jobs_and_failed_boards(setup):
     run()
     assert jobs() == []
     assert len(jobs("closed")) == 1
+
+
+def test_built_in_boards_that_fail_are_reported_together(setup, monkeypatch):
+    boards, _, _ = setup
+    run()
+    built_in = [Board(board=f"co{n}", name=f"Company {n:02}") for n in range(12)]
+    everything = [("greenhouse", Board(board="acme")), *(("ashby", board) for board in built_in)]
+    monkeypatch.setattr(scan, "boards_to_scan", lambda _: everything)
+    boards |= {board.board: SourceError("x") for board in built_in} | {"co0": BoardNotFound("x")}
+    _, result = run()
+    assert (result["boards_done"], result["boards_total"]) == (13, 13)
+    unread, gone = result["problems"]
+    assert "Company 10 and 1 more" in unread
+    assert gone.endswith("skipped: Company 00.")
+
+    boards["acme"] = BoardNotFound("No such board.")
+    run()
+    assert jobs() == []  # A board that is gone closes its jobs.
+
+
+def test_excluded_company_name(setup):
+    _, _, path = setup
+    path.write_text(
+        CONFIG.replace("use_built_in: false", "use_built_in: false, exclude: [ACME Ltd]")
+    )
+    boards = setup[0]
+    boards["acme"] = [replace(JOB, company="Acme Ltd"), replace(JOB, external_id="2")]
+    run()
+    assert [job["company"] for job in jobs()] == ["Acme"]
 
 
 def test_llm_problems(setup):

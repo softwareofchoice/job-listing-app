@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 
 from app import db
 from app.config import ConfigError, Weights, load_config
+from app.discovery import DiscoveryError, as_config, find_companies
 from app.scan import ScanRunning, close_interrupted_on_startup, start_in_background
 
 HERE = Path(__file__).parent
@@ -86,6 +87,23 @@ def job_page(request: Request, job_id: int):
     if not job:
         raise HTTPException(404, "Job not found")
     return templates.TemplateResponse(request, "job.html", {"job": job})
+
+
+@app.get("/companies")
+def companies(request: Request):
+    return templates.TemplateResponse(request, "companies.html", {})
+
+
+@app.post("/companies")
+def search_companies(request: Request):
+    # The results are only shown, never stored: see app/discovery.py.
+    context = {}
+    try:
+        found = find_companies(load_config())
+        context = {"found": found, "lines": as_config(found)}
+    except (ConfigError, DiscoveryError) as error:
+        context = {"problem": str(error)}
+    return templates.TemplateResponse(request, "companies.html", context)
 
 
 @app.post("/scan")

@@ -12,7 +12,7 @@ TEXT = "Backend engineer with eight years of Python, PostgreSQL and Docker exper
 
 def test_example_config_is_valid():
     config = load_config(EXAMPLE)
-    assert config.boards.greenhouse[0].board == "gitlab"
+    assert config.companies.use_built_in
     assert config.search.locations == []
 
 
@@ -23,8 +23,9 @@ def test_example_config_is_valid():
         ("min_skills: 1", "min_skils: 1", "search.min_skils"),
         ("years_of_experience: 5", "years_of_experience: -1", "years_of_experience"),
         ("years_of_experience: 5", "years_of_experience: five", "years_of_experience"),
-        ("    - gitlab", "    - git/lab", "boards.greenhouse"),
+        ("greenhouse: []", "greenhouse: [git/lab]", "boards.greenhouse"),
         ("resume: resume.pdf", "resume: [", "not valid YAML"),
+        ("  lever: []", "  lever: []\n  greenhouse: [acme]", "'greenhouse' appears twice"),
     ],
 )
 def test_config_problems_name_the_setting(tmp_path, before, after, message):
