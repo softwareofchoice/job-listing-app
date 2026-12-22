@@ -21,6 +21,8 @@ def test_example_config_is_valid():
     [
         ("provider: anthropic", "provider: other", "llm.provider"),
         ("min_skills: 1", "min_skils: 1", "search.min_skils"),
+        ("years_of_experience: 5", "years_of_experience: -1", "years_of_experience"),
+        ("years_of_experience: 5", "years_of_experience: five", "years_of_experience"),
         ("    - gitlab", "    - git/lab", "boards.greenhouse"),
         ("resume: resume.pdf", "resume: [", "not valid YAML"),
     ],

@@ -87,6 +87,7 @@ class Weights(Section):
 
 class Config(Section):
     resume: Text
+    years_of_experience: float | None = Field(None, ge=0, le=70)
     search: Search
     preferences: str = ""
     boards: Boards

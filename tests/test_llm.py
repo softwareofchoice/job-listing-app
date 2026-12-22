@@ -3,8 +3,8 @@ import json
 import httpx
 import pytest
 
-from app.config import LLM
-from app.llm import Fit, LLMUnavailable, OllamaRanker, RankingFailed
+from app.config import LLM, Config
+from app.llm import Fit, LLMUnavailable, OllamaRanker, RankingFailed, build_system
 
 FIT = {
     "title_score": 90,
@@ -25,6 +25,20 @@ def ollama(handler, **settings):
 
 def test_scores_are_kept_in_range():
     assert Fit(**FIT).skills_score == 100
+
+
+@pytest.mark.parametrize(
+    ("years", "expected"), [(5, "has 5 years"), (2.5, "has 2.5 years"), (0, "has 0 years")]
+)
+def test_years_of_experience_reach_the_prompt(years, expected):
+    settings = {
+        "resume": "resume.pdf",
+        "search": {"titles": ["Engineer"], "min_skills": 0},
+        "boards": {"lever": ["acme"]},
+    }
+    without = build_system(Config(**settings), "resume")
+    assert "years of relevant experience" not in without
+    assert expected in build_system(Config(**settings, years_of_experience=years), "resume")
 
 
 def test_ollama_request_and_answer():

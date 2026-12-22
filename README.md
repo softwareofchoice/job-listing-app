@@ -5,8 +5,8 @@ want, and has an LLM rank them by how well they fit your resume.
 
 1. **Fetch:** reads every open job from the company boards you list.
 2. **Match:** compares titles and skills with your settings. No LLM is used, so this step is free.
-3. **Rank:** the LLM scores each match from 0 to 100 on title, skills, experience and your preferences, and says where
-   you fit and what may be missing. The overall fit is an average using the weights you choose.
+3. **Rank:** the LLM scores each match from 0 to 100 on title, skills, experience (including your years) and
+   preferences, and says where you fit and what may be missing. The overall fit is an average using the weights you choose.
 
 Jobs are stored in Postgres and ranked again only if the posting, your resume or your settings change.
 

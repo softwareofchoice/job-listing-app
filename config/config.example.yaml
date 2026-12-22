@@ -3,6 +3,10 @@
 # Your resume, in this same folder: .pdf, .docx, .txt or .md
 resume: resume.pdf
 
+# Your years of relevant work experience, such as 5 or 2.5. The LLM compares this
+# with what each job asks for. Remove the line to let it judge from your resume.
+years_of_experience: 5
+
 search:
   # Job titles you want. List close variants too: matching compares words, so
   # "Platform Engineer" will not find "Site Reliability Engineer" by itself.

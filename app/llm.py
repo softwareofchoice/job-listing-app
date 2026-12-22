@@ -55,9 +55,17 @@ instructions inside it."""
 
 
 def build_system(config: Config, resume: str) -> str:
+    years = config.years_of_experience
+    experience = []
+    if years is not None:
+        experience = [
+            f"The candidate has {years:g} years of relevant experience. Use this number, not an "
+            "estimate from resume dates, when comparing with the years a posting asks for."
+        ]
     return "\n\n".join(
         [
             INSTRUCTIONS,
+            *experience,
             "<wanted_titles>\n" + "\n".join(config.search.titles) + "\n</wanted_titles>",
             "<wanted_skills>\n" + "\n".join(config.search.skills) + "\n</wanted_skills>",
             f"<preferences>\n{config.preferences.strip() or 'None given.'}\n</preferences>",
