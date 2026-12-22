@@ -8,6 +8,7 @@ the user to add it to their config.
 import os
 import re
 import time
+from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -107,12 +108,12 @@ def search_boards(client: httpx.Client, key: str, config: Config) -> set[tuple[s
     return set(found.values())
 
 
-def find_companies(config: Config) -> list[Found]:
-    """New companies with open jobs, those with the most matching jobs first."""
+def find_companies(config: Config, listed: Iterable[tuple[str, str]] = ()) -> list[Found]:
+    """Companies with open jobs that are not listed yet, most matching jobs first."""
     key = os.environ.get("BRAVE_API_KEY")
     if not key:
         raise DiscoveryError("Set BRAVE_API_KEY in .env and restart to find companies.")
-    known = {(source, board.board.casefold()) for source, board in boards_to_scan(config)}
+    known = {(source, board.board.casefold()) for source, board in boards_to_scan(config, listed)}
     now = datetime.now(UTC)
 
     with httpx.Client(timeout=60, follow_redirects=True) as client:

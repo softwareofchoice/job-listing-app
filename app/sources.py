@@ -3,7 +3,8 @@
 import html
 import re
 import time
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -33,6 +34,14 @@ class Job:
     description: str
     posted_at: datetime | None
     salary: str | None = None
+
+
+# Decides from a job's title, date and place whether its description is needed.
+Wanted = Callable[[Job], bool]
+
+
+def everything(_: Job) -> bool:
+    return True
 
 
 class _TextExtractor(HTMLParser):
@@ -87,68 +96,84 @@ def _company(board: Board) -> str:
     return board.name or board.board.replace("-", " ").title()
 
 
-def parse_greenhouse(data: dict, board: Board) -> list[Job]:
+def _described(job: Job, wanted: Wanted, describe: Callable[[], str]) -> Job:
+    """Adds the description if it is needed. Most jobs are not, and cleaning up text is slow."""
+    return replace(job, description=describe()) if wanted(job) else job
+
+
+def parse_greenhouse(data: dict, board: Board, wanted: Wanted = everything) -> list[Job]:
     return [
-        Job(
-            source="greenhouse",
-            board=board.board,
-            external_id=str(job["id"]),
-            title=tidy(job["title"]),
-            company=board.name or tidy(job.get("company_name") or "") or _company(board),
-            location=(job.get("location") or {}).get("name") or "",
-            url=_web_url(job["absolute_url"]),
+        _described(
+            Job(
+                source="greenhouse",
+                board=board.board,
+                external_id=str(job["id"]),
+                title=tidy(job["title"]),
+                company=board.name or tidy(job.get("company_name") or "") or _company(board),
+                location=(job.get("location") or {}).get("name") or "",
+                url=_web_url(job["absolute_url"]),
+                description="",
+                posted_at=_iso(job.get("first_published") or job.get("updated_at")),
+            ),
+            wanted,
             # Greenhouse returns HTML that has itself been escaped.
-            description=html_to_text(html.unescape(job.get("content") or "")),
-            posted_at=_iso(job.get("first_published") or job.get("updated_at")),
+            lambda job=job: html_to_text(html.unescape(job.get("content") or "")),
         )
         for job in data["jobs"]
     ]
 
 
-def parse_lever(data: list, board: Board) -> list[Job]:
+def _lever_description(job: dict) -> str:
+    sections = [job.get("descriptionPlain") or ""]
+    for section in job.get("lists") or []:
+        sections.append(f"{section['text']}\n{html_to_text(section['content'])}")
+    sections.append(job.get("additionalPlain") or "")
+    return tidy("\n\n".join(filter(None, sections)))
+
+
+def parse_lever(data: list, board: Board, wanted: Wanted = everything) -> list[Job]:
     jobs = []
     for job in data:
         categories = job.get("categories") or {}
         places = categories.get("allLocations") or [categories.get("location") or ""]
-        sections = [job.get("descriptionPlain") or ""]
-        for section in job.get("lists") or []:
-            sections.append(f"{section['text']}\n{html_to_text(section['content'])}")
-        sections.append(job.get("additionalPlain") or "")
         created = job.get("createdAt")
-        jobs.append(
-            Job(
-                source="lever",
-                board=board.board,
-                external_id=job["id"],
-                title=tidy(job["text"]),
-                company=_company(board),
-                location=_location(places, job.get("workplaceType") == "remote"),
-                url=_web_url(job["hostedUrl"]),
-                description=tidy("\n\n".join(filter(None, sections))),
-                posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
-                salary=_lever_salary(job.get("salaryRange")),
-            )
+        parsed = Job(
+            source="lever",
+            board=board.board,
+            external_id=job["id"],
+            title=tidy(job["text"]),
+            company=_company(board),
+            location=_location(places, job.get("workplaceType") == "remote"),
+            url=_web_url(job["hostedUrl"]),
+            description="",
+            posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
+            salary=_lever_salary(job.get("salaryRange")),
         )
+        jobs.append(_described(parsed, wanted, lambda job=job: _lever_description(job)))
     return jobs
 
 
-def parse_ashby(data: dict, board: Board) -> list[Job]:
+def parse_ashby(data: dict, board: Board, wanted: Wanted = everything) -> list[Job]:
     return [
-        Job(
-            source="ashby",
-            board=board.board,
-            external_id=job["id"],
-            title=tidy(job["title"]),
-            company=_company(board),
-            location=_location(
-                [job.get("location") or ""]
-                + [place["location"] for place in job.get("secondaryLocations") or []],
-                bool(job.get("isRemote")),
+        _described(
+            Job(
+                source="ashby",
+                board=board.board,
+                external_id=job["id"],
+                title=tidy(job["title"]),
+                company=_company(board),
+                location=_location(
+                    [job.get("location") or ""]
+                    + [place["location"] for place in job.get("secondaryLocations") or []],
+                    bool(job.get("isRemote")),
+                ),
+                url=_web_url(job["jobUrl"]),
+                description="",
+                posted_at=_iso(job.get("publishedAt")),
+                salary=(job.get("compensation") or {}).get("compensationTierSummary"),
             ),
-            url=_web_url(job["jobUrl"]),
-            description=tidy(job.get("descriptionPlain") or ""),
-            posted_at=_iso(job.get("publishedAt")),
-            salary=(job.get("compensation") or {}).get("compensationTierSummary"),
+            wanted,
+            lambda job=job: tidy(job.get("descriptionPlain") or ""),
         )
         for job in data["jobs"]
         if job.get("isListed", True)
@@ -194,19 +219,38 @@ def _retry_delay(response: httpx.Response) -> float:
         return 5
 
 
-def fetch_jobs(client: httpx.Client, source: str, board: Board) -> list[Job]:
+def _get(client: httpx.Client, url: str) -> httpx.Response:
+    """Tries once more after a busy server or a dropped connection."""
+    try:
+        response = client.get(url)
+        if response.status_code != 429 and response.status_code < 500:
+            return response.raise_for_status()
+        delay = _retry_delay(response)
+    except httpx.TransportError:
+        delay = 5
+    time.sleep(delay)
+    return client.get(url).raise_for_status()
+
+
+def fetch_jobs(
+    client: httpx.Client, source: str, board: Board, wanted: Wanted = everything
+) -> list[Job]:
+    """All open jobs on a board. Only the wanted ones have a description."""
     url, parse = SOURCES[source]
+    url = url.format(board=board.board)
     label = f"{source} board '{board.board}'"
     try:
-        response = client.get(url.format(board=board.board))
-        if response.status_code == 429:
-            time.sleep(_retry_delay(response))
-            response = client.get(url.format(board=board.board))
-        if response.status_code == 404:
-            raise BoardNotFound(f"No {label} exists. Check the name in config.yaml.")
-        response.raise_for_status()
-        return parse(response.json(), board)
+        if source == "greenhouse":
+            # Its list without descriptions is far smaller, and often shows nothing is wanted.
+            jobs = parse(
+                _get(client, url.removesuffix("?content=true")).json(), board, lambda _: False
+            )
+            if not any(map(wanted, jobs)):
+                return jobs
+        return parse(_get(client, url).json(), board, wanted)
     except httpx.HTTPStatusError as error:
+        if error.response.status_code == 404:
+            raise BoardNotFound(f"No {label} exists. Check the name in config.yaml.") from error
         raise SourceError(f"The {label} returned HTTP {error.response.status_code}.") from error
     except httpx.HTTPError as error:
         raise SourceError(f"Could not reach the {label}: {type(error).__name__}.") from error

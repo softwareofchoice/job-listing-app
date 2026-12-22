@@ -1,6 +1,7 @@
 """The web page that lists ranked jobs."""
 
 import os
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -15,7 +16,9 @@ from app import db
 from app.config import ConfigError, Weights, load_config
 from app.discovery import DiscoveryError, as_config, find_companies
 from app.scan import ScanRunning, close_interrupted_on_startup, start_in_background
+from app.schedule import run_until
 
+Show = Literal["open", "new", "hidden", "closed"]
 HERE = Path(__file__).parent
 TRACKER_URL = os.environ.get("TRACKER_URL", "http://localhost:3000").rstrip("/")
 
@@ -24,7 +27,10 @@ TRACKER_URL = os.environ.get("TRACKER_URL", "http://localhost:3000").rstrip("/")
 async def lifespan(_: FastAPI):
     db.migrate()
     close_interrupted_on_startup()
+    stop = threading.Event()
+    threading.Thread(target=run_until, args=[stop], daemon=True).start()
     yield
+    stop.set()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -67,15 +73,23 @@ def read_weights() -> tuple[Weights, str | None]:
 
 
 @app.get("/")
-def index(request: Request, q: str = "", show: Literal["open", "hidden", "closed"] = "open"):
+def index(request: Request, q: str = "", show: Show = "open"):
     weights, config_problem = read_weights()
     with db.connect() as conn:
         jobs = db.list_jobs(conn, weights, q.strip(), show)
         scan = db.latest_scan(conn)
+        new = db.count_new(conn)
     return templates.TemplateResponse(
         request,
         "index.html",
-        {"jobs": jobs, "scan": scan, "q": q, "show": show, "config_problem": config_problem},
+        {
+            "jobs": jobs,
+            "scan": scan,
+            "new": new,
+            "q": q,
+            "show": show,
+            "config_problem": config_problem,
+        },
     )
 
 
@@ -99,7 +113,9 @@ def search_companies(request: Request):
     # The results are only shown, never stored: see app/discovery.py.
     context = {}
     try:
-        found = find_companies(load_config())
+        with db.connect() as conn:
+            listed = db.companies(conn)
+        found = find_companies(load_config(), listed)
         context = {"found": found, "lines": as_config(found)}
     except (ConfigError, DiscoveryError) as error:
         context = {"problem": str(error)}
@@ -116,9 +132,11 @@ def scan():
 
 
 @app.post("/jobs/{job_id}/{action}")
-def change_hidden(job_id: int, action: Literal["hide", "unhide"]):
+def change_hidden(job_id: int, action: Literal["hide", "unhide"], show: Show = "open"):
     with db.connect() as conn:
         found = job_id < 2**31 and db.set_hidden(conn, job_id, action == "hide")
     if not found:
         raise HTTPException(404, "Job not found")
-    return RedirectResponse("/" if action == "hide" else f"/jobs/{job_id}", status_code=303)
+    return RedirectResponse(
+        f"/?show={show}" if action == "hide" else f"/jobs/{job_id}", status_code=303
+    )

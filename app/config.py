@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 from typing import Annotated, Literal
+from zoneinfo import ZoneInfo
 
 import yaml
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_validator
@@ -60,7 +61,43 @@ class Boards(Section):
 
 class Companies(Section):
     use_built_in: bool = True
+    # When left out, follows use_built_in, so that a config with only its own boards stays so.
+    auto_update: bool | None = None
     exclude: TextList = []
+
+    @model_validator(mode="after")
+    def default_auto_update(self):
+        if self.auto_update is None:
+            self.auto_update = self.use_built_in
+        return self
+
+
+def as_time(value):
+    """YAML reads an unquoted 18:30 as the number 1110, which is 18 * 60 + 30."""
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value < 24 * 60:
+        return f"{value // 60:02}:{value % 60:02}"
+    return value
+
+
+TimeOfDay = Annotated[str, Field(pattern=r"^([01]?\d|2[0-3]):[0-5]\d$")]
+
+
+class DailyScan(Section):
+    at: Annotated[
+        Annotated[str, Field(pattern=r"^([01]?\d|2[0-3]):[0-5]\d$")] | None,
+        BeforeValidator(as_time),
+    ] = None
+    time_zone: str = "UTC"
+
+    @model_validator(mode="after")
+    def known_time_zone(self):
+        try:
+            ZoneInfo(self.time_zone)
+        except (ValueError, OSError, KeyError):
+            raise ValueError(
+                f"'{self.time_zone}' is not a time zone. Use a name such as America/Chicago"
+            ) from None
+        return self
 
 
 class Discovery(Section):
@@ -92,6 +129,7 @@ class Config(Section):
     resume: Text
     years_of_experience: float | None = Field(None, ge=0, le=70)
     search: Search
+    daily_scan: DailyScan = DailyScan()
     preferences: str = ""
     companies: Companies = Companies()
     # "boards:" with every entry commented out is null in YAML.
@@ -105,7 +143,9 @@ class Config(Section):
     @model_validator(mode="after")
     def something_to_search(self):
         boards = self.boards
-        if not (self.companies.use_built_in or boards.greenhouse or boards.lever or boards.ashby):
+        companies = self.companies
+        listed = companies.use_built_in or companies.auto_update
+        if not (listed or boards.greenhouse or boards.lever or boards.ashby):
             raise ValueError("list at least one board, or set companies.use_built_in to true")
         return self
 

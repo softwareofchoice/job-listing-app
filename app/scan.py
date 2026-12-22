@@ -12,6 +12,7 @@ import httpx
 
 from app import db
 from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
+from app.company_index import IndexUnavailable, update_companies
 from app.config import CONFIG_PATH, Board, Config, ConfigError, load_config
 from app.llm import (
     LLMUnavailable,
@@ -21,7 +22,7 @@ from app.llm import (
     create_ranker,
     ranking_key,
 )
-from app.matching import Match, match_job
+from app.matching import Match, could_match, match_job
 from app.resume import read_resume
 from app.sources import BoardNotFound, Job, SourceError, fetch_jobs
 
@@ -81,7 +82,15 @@ class Scan:
 
     def fetch(self, config: Config) -> bool:
         """Returns whether at least one board could be read."""
-        boards = boards_to_scan(config)
+        if config.companies.auto_update:
+            try:
+                update_companies(self.conn)
+            except IndexUnavailable as error:
+                self.problem(
+                    f"Could not check for new companies ({error}). The next scan will try again."
+                )
+        found = set(db.companies(self.conn))
+        boards = boards_to_scan(config, sorted(found))
         own = {(source, board.board) for source, board in own_boards(config)}
         db.deactivate_other_boards(self.conn, [(source, board.board) for source, board in boards])
         self.update(boards_total=len(boards))
@@ -91,13 +100,15 @@ class Scan:
         unread: list[str] = []
 
         def read(source: str, board: Board) -> tuple[int, list[tuple[Job, Match]]]:
-            jobs = fetch_jobs(client, source, board)
+            def wanted(job: Job) -> bool:
+                return could_match(job, config.search, now) and not is_excluded(config, job.company)
+
+            jobs = fetch_jobs(client, source, board, wanted)
             # Filtering here means the many jobs that do not match are not kept in memory.
             return len(jobs), [
                 (job, match)
                 for job in jobs
-                if not is_excluded(config, job.company)
-                and (match := match_job(job, config.search, now))
+                if wanted(job) and (match := match_job(job, config.search, now))
             ]
 
         # Each service gets its own few workers, so none receives many requests at once.
@@ -114,13 +125,16 @@ class Scan:
                         missing = isinstance(error, BoardNotFound)
                         if missing:
                             db.save_board(self.conn, source, board.board, [])
+                            db.record_company(self.conn, source, board.board, False)
                         # For other errors, jobs already stored for the board stay as they are.
                         if (source, board.board) in own:
                             self.problem(str(error))
-                        else:
+                        elif not (missing and (source, board.board) in found):
+                            # Found companies that are gone are dropped without a message.
                             (gone if missing else unread).append(board.name or board.board)
                     else:
                         db.save_board(self.conn, source, board.board, matches)
+                        db.record_company(self.conn, source, board.board, True)
                         succeeded += 1
                         fetched += count
                         matched += len(matches)

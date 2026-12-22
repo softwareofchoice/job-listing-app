@@ -74,13 +74,61 @@ def deactivate_other_boards(conn, boards: list[tuple[str, str]]) -> None:
     )
 
 
-def rankable_jobs(conn) -> list[dict]:
-    """Active jobs, closest matches first."""
-    return conn.execute(
+def companies(conn) -> list[tuple[str, str]]:
+    """The (service, board) pairs of the list that updates itself."""
+    rows = conn.execute("SELECT source, board FROM companies WHERE active ORDER BY source, board")
+    return [(row["source"], row["board"]) for row in rows]
+
+
+def index_was_read(conn, name: str) -> bool:
+    return bool(conn.execute("SELECT 1 FROM company_indexes WHERE name = %s", [name]).fetchone())
+
+
+def save_companies(conn, index: str, boards: list[tuple[str, str]]) -> int:
+    """Adds the companies in an index. Any that were dropped get another try."""
+    with conn.transaction():
+        rows = conn.execute(
+            """
+            INSERT INTO companies (source, board)
+            SELECT * FROM unnest(%s::text[], %s::text[])
+            ON CONFLICT (source, lower(board)) DO UPDATE SET active = true, misses = 0
+                WHERE NOT companies.active
+            RETURNING 1
+            """,
+            [[source for source, _ in boards], [board for _, board in boards]],
+        )
+        conn.execute("INSERT INTO company_indexes (name) VALUES (%s)", [index])
+        return rows.rowcount
+
+
+def record_company(conn, source: str, board: str, found: bool) -> None:
+    """Drops a company whose board never worked, or was missing in three scans in a row."""
+    conn.execute(
         """
+        UPDATE companies SET last_ok_at = now(), misses = 0
+        WHERE source = %s AND board = %s
+        """
+        if found
+        else """
+        UPDATE companies SET misses = misses + 1, active = last_ok_at IS NOT NULL AND misses < 2
+        WHERE source = %s AND board = %s
+        """,
+        [source, board],
+    )
+
+
+# Not "since the last scan", so an extra scan during the day does not empty the list.
+NEW = "first_seen_at > now() - interval '24 hours'"
+
+
+def rankable_jobs(conn) -> list[dict]:
+    """Active jobs, new ones first, then the closest matches."""
+    return conn.execute(
+        f"""
         SELECT id, title, company, location, salary, description, ranked_key FROM jobs
         WHERE active AND NOT hidden
-        ORDER BY title_match DESC, cardinality(matched_skills) DESC, posted_at DESC NULLS LAST, id
+        ORDER BY {NEW} DESC, title_match DESC, cardinality(matched_skills) DESC,
+            posted_at DESC NULLS LAST, id
         """
     ).fetchall()
 
@@ -108,6 +156,7 @@ def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) 
     """The best jobs. Each row also has the total number found, as "total"."""
     where = {
         "open": "active AND NOT hidden",
+        "new": f"active AND NOT hidden AND {NEW}",
         "hidden": "hidden",
         "closed": "NOT active AND NOT hidden",
     }[show]
@@ -125,6 +174,11 @@ def list_jobs(conn, weights: Weights, search: str, show: str, limit: int = 200) 
         """,
         weights.model_dump() | {"pattern": pattern, "limit": limit},
     ).fetchall()
+
+
+def count_new(conn) -> int:
+    query = f"SELECT count(*) AS count FROM jobs WHERE active AND NOT hidden AND {NEW}"
+    return conn.execute(query).fetchone()["count"]
 
 
 def get_job(conn, job_id: int, weights: Weights) -> dict | None:

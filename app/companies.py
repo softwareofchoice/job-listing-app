@@ -1,5 +1,6 @@
 """Works out which company boards to search."""
 
+from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
 
@@ -29,11 +30,15 @@ def is_excluded(config: Config, *names: str | None) -> bool:
     return any(name and name.casefold() in excluded for name in names)
 
 
-def boards_to_scan(config: Config) -> list[tuple[str, Board]]:
-    """The user's own boards first, then the built-in list, without repeats."""
+def boards_to_scan(
+    config: Config, found: Iterable[tuple[str, str]] = ()
+) -> list[tuple[str, Board]]:
+    """The user's own boards, the built-in list, then the ones found, without repeats."""
     boards = own_boards(config)
     if config.companies.use_built_in:
         boards += built_in()
+    if config.companies.auto_update:
+        boards += [(source, Board(board=board)) for source, board in found]
     unique = {}
     for source, board in boards:
         if not is_excluded(config, board.board, board.name):

@@ -1,7 +1,7 @@
 # job-listing-app
 
-Finds recent jobs on the Greenhouse, Lever and Ashby boards of several hundred companies, keeps the ones whose title and skills match what you
-want, and has an LLM rank them by how well they fit your resume.
+Finds recent jobs on the Greenhouse, Lever and Ashby boards of thousands of companies, keeps the ones whose
+title and skills match what you want, and has an LLM rank them by how well they fit your resume.
 
 1. **Fetch:** reads the open jobs of every company on the list. These services publish jobs one company at a time.
 2. **Match:** keeps jobs posted in your time frame whose titles and skills match your settings. No LLM is used, so this step is free.
@@ -29,6 +29,12 @@ Jobs are stored in Postgres and ranked again only if the posting, your resume or
    ```
 
 > The app has no login, so Docker Compose only publishes it on `localhost`.
+
+### Each day
+
+With `daily_scan` set in the config, the app scans at that time every day while it is running, and catches up when it
+starts again if it was off. Set `time_zone` to yours. Open **New** to see jobs found in the last 24 hours, best fit
+first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
 
 ### Claude API
 
@@ -61,9 +67,17 @@ directly on your computer, set `OLLAMA_URL=http://host.docker.internal:11434` in
 
 ## Companies
 
-`app/companies.yaml` holds the built-in list. In `config/config.yaml` you can add companies under `boards`, leave some
-out with `companies.exclude`, or search only your own with `use_built_in: false`. A scan tells you when a company is no
-longer on its job board.
+A scan searches three lists:
+
+- **Your own**, under `boards` in `config/config.yaml`.
+- **Built-in**, in `app/companies.yaml`. A scan tells you when one is no longer on its job board.
+- **Self-updating**, taken from [Common Crawl](https://commoncrawl.org), a free public archive of web addresses. Each
+  scan checks for a new index, which comes out about once a month, and adds the Greenhouse and Ashby companies in it.
+  Companies whose board never worked, or was missing in three scans in a row, are dropped. Lever companies are not in
+  Common Crawl, so add those yourself.
+
+Leave companies out with `companies.exclude`. To search only your own, set `use_built_in: false` and
+`auto_update: false`.
 
 ### Find more companies
 
@@ -113,7 +127,7 @@ filled in. Set `TRACKER_URL` in `.env` if it is not at <http://localhost:3000>.
 
 ## Scan from the command line
 
-Useful for running scans on a schedule:
+Shows the result when it is done:
 
 ```bash
 docker compose exec app python -m app.scan

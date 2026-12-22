@@ -71,21 +71,24 @@ def mentions(text: str, term: str) -> bool:
     return re.search(rf"(?<![\w]){pattern}(?![\w+#])", text, flags) is not None
 
 
-def match_job(job: Job, search: Search, now: datetime) -> Match | None:
-    """Returns how the job matches, or None if it does not meet the search settings."""
-    if any(mentions(job.title, term) for term in search.exclude_titles):
-        return None
-    if search.locations and not any(mentions(job.location, place) for place in search.locations):
-        return None
+def could_match(job: Job, search: Search, now: datetime) -> bool:
+    """Checks everything except skills, so the description is not needed yet."""
     if search.max_age_days and job.posted_at:
         if now - job.posted_at > timedelta(days=search.max_age_days):
-            return None
+            return False
+    if any(mentions(job.title, term) for term in search.exclude_titles):
+        return False
+    if search.locations and not any(mentions(job.location, place) for place in search.locations):
+        return False
+    return title_match(job.title, search.titles) >= search.min_title_match
 
-    closeness = title_match(job.title, search.titles)
-    if closeness < search.min_title_match:
+
+def match_job(job: Job, search: Search, now: datetime) -> Match | None:
+    """Returns how the job matches, or None if it does not meet the search settings."""
+    if not could_match(job, search, now):
         return None
     text = f"{job.title}\n{job.description}"
     skills = [skill for skill in search.skills if mentions(text, skill)]
     if len(skills) < search.min_skills:
         return None
-    return Match(closeness, skills)
+    return Match(title_match(job.title, search.titles), skills)

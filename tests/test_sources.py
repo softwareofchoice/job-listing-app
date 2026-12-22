@@ -1,6 +1,7 @@
 import httpx
 import pytest
 
+from app import sources
 from app.config import Board
 from app.sources import (
     SourceError,
@@ -94,6 +95,40 @@ def client(status=200, body=None):
         (200, {"jobs": [GREENHOUSE_JOB | {"absolute_url": "javascript:x"}]}, "unexpected format"),
     ],
 )
-def test_fetch_problems(status, body, message):
+def test_fetch_problems(monkeypatch, status, body, message):
+    monkeypatch.setattr(sources.time, "sleep", lambda _: None)
     with pytest.raises(SourceError, match=message):
         fetch_jobs(client(status, body), "greenhouse", ACME)
+
+
+def test_greenhouse_descriptions_are_fetched_only_when_wanted():
+    urls = []
+
+    def answer(request):
+        urls.append(str(request.url))
+        jobs = [GREENHOUSE_JOB, GREENHOUSE_JOB | {"id": 8, "title": "Chef"}]
+        if "content=true" not in urls[-1]:
+            jobs = [{key: job[key] for key in job if key != "content"} for job in jobs]
+        return httpx.Response(200, json={"jobs": jobs})
+
+    http = httpx.Client(transport=httpx.MockTransport(answer))
+    assert len(fetch_jobs(http, "greenhouse", ACME, lambda _: False)) == 2
+    assert len(urls) == 1
+    engineer, chef = fetch_jobs(http, "greenhouse", ACME, lambda job: job.title == "Engineer")
+    assert "Python" in engineer.description
+    assert chef.description == ""
+    assert len(urls) == 3
+
+
+def test_tries_again_after_a_dropped_connection(monkeypatch):
+    monkeypatch.setattr(sources.time, "sleep", lambda _: None)
+    answers = [httpx.ConnectError("dropped"), httpx.Response(200, json={"jobs": []})]
+
+    def answer(_):
+        result = answers.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    http = httpx.Client(transport=httpx.MockTransport(answer))
+    assert fetch_jobs(http, "ashby", ACME) == []
