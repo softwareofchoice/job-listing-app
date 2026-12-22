@@ -131,7 +131,7 @@ The full reference is at <http://localhost:8000/docs> while the app is running.
 | Request | Result |
 | --- | --- |
 | `GET /api/status` | The latest scan and its progress, how many jobs are new, and any problem with `config.yaml` |
-| `GET /api/jobs?show=open&q=` | Up to 200 jobs, best fit first. `show` is `open`, `new`, `hidden` or `closed` |
+| `GET /api/jobs?show=open&sort=fit&q=` | Up to 200 jobs. `show` is `open`, `new`, `hidden` or `closed`. `sort` is `fit` (best first) or `newest` (by posting date) |
 | `GET /api/jobs/{id}` | One job with its description and scores |
 | `PATCH /api/jobs/{id}` | Hides or shows a job, with `{"hidden": true}` or `{"hidden": false}` |
 | `POST /api/scans` | Starts a scan, or returns 409 if one is running |

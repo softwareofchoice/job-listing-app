@@ -34,7 +34,7 @@ class JobSummary(BaseModel):
 
 
 class JobList(BaseModel):
-    total: int  # Everything that was found. Only the best 200 are in "jobs".
+    total: int  # Everything that was found. Only the first 200 are in "jobs".
     jobs: list[JobSummary]
 
 
@@ -132,11 +132,15 @@ def get_status() -> Status:
 
 
 @app.get("/api/jobs")
-def list_jobs(q: str = "", show: Literal["open", "new", "hidden", "closed"] = "open") -> JobList:
-    """The best fit first. `q` searches titles, companies and locations."""
+def list_jobs(
+    q: str = "",
+    show: Literal["open", "new", "hidden", "closed"] = "open",
+    sort: Literal["fit", "newest"] = "fit",
+) -> JobList:
+    """The best fit or newest posting first. `q` searches titles, companies and locations."""
     weights, _ = read_weights()
     with db.connect() as conn:
-        jobs = db.list_jobs(conn, weights, q.strip(), show)
+        jobs = db.list_jobs(conn, weights, q.strip(), show, sort)
     return JobList(total=jobs[0]["total"] if jobs else 0, jobs=jobs)
 
 
