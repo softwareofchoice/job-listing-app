@@ -18,7 +18,8 @@ import httpx
 
 from app import db
 
-LIST_URL = "https://index.commoncrawl.org/collinfo.json"
+# A page on the file server, because index.commoncrawl.org is often unavailable.
+LIST_URL = "https://data.commoncrawl.org/cc-index/collections/index.html"
 FILES_URL = "https://data.commoncrawl.org/cc-index/collections/{index}/indexes/"
 # The index writes host names backwards and sorts by them.
 PREFIXES = [
@@ -130,7 +131,10 @@ def update_companies(conn) -> int:
     added = 0
     with httpx.Client(timeout=30, headers={"User-Agent": "job-listing-app"}) as client:
         try:
-            indexes = [item["id"] for item in request(client, "GET", LIST_URL).json()]
+            page = request(client, "GET", LIST_URL).text
+            indexes = sorted(set(re.findall(r"CC-MAIN-\d{4}-\d{2}\b(?!-)", page)), reverse=True)
+            if not indexes:
+                raise IndexUnavailable("no indexes are listed")
             for index in indexes[:INDEXES_TO_COMBINE]:
                 if not db.index_was_read(conn, index):
                     added += db.save_companies(conn, index, read_index(client, index))

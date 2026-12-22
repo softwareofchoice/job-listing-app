@@ -185,19 +185,19 @@ def test_excluded_company_name(setup):
 def test_self_updating_companies(setup, monkeypatch):
     boards, _, path = setup
     path.write_text(CONFIG.replace("use_built_in: false", "use_built_in: false, auto_update: true"))
-    contents = {"new": [("ashby", "Acme-2"), ("ashby", "dead"), ("greenhouse", "ACME")]}
+    contents = {"CC-MAIN-2026-47": [("ashby", "Acme-2"), ("ashby", "dead"), ("greenhouse", "ACME")]}
     reads = []
 
     def read_index(_client, index):
         reads.append(index)
         return contents[index]
 
-    names = ["new"]
+    names = ["CC-MAIN-2026-47", "CC-MAIN-2009-2010"]
     monkeypatch.setattr(company_index, "read_index", read_index)
     monkeypatch.setattr(
         company_index,
         "request",
-        lambda *_: httpx.Response(200, json=[{"id": name} for name in names]),
+        lambda *_: httpx.Response(200, text="".join(f"<a>{name}</a>" for name in names)),
     )
     job = replace(JOB, source="ashby", board="Acme-2", company="Acme 2")
     boards |= {"Acme-2": [job], "dead": BoardNotFound("x")}
@@ -216,11 +216,11 @@ def test_self_updating_companies(setup, monkeypatch):
     for remaining in (2, 2, 1):  # Dropped after three misses in a row.
         run()
         assert len(listed()) == remaining
-    assert reads == ["new"]  # Each index is read once.
+    assert reads == ["CC-MAIN-2026-47"]  # Each index is read once.
 
     boards["Acme-2"] = [job]
-    names.insert(0, "newer")
-    contents["newer"] = [("ashby", "acme-2")]
+    names.insert(0, "CC-MAIN-2026-51")
+    contents["CC-MAIN-2026-51"] = [("ashby", "acme-2")]
     run()
     assert ("ashby", "Acme-2") in listed()  # Back in a later index, so tried again.
 

@@ -53,7 +53,7 @@ preferences: |
   I am looking for mid-level to senior roles.
 
 companies:
-  # Search the companies in app/companies.yaml: about 1,700 on Lever, and several
+  # Search the companies in app/companies.yaml: about 2,000 on Lever, and several
   # hundred on Greenhouse and Ashby.
   use_built_in: true
 

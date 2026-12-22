@@ -70,7 +70,7 @@ directly on your computer, set `OLLAMA_URL=http://host.docker.internal:11434` in
 A scan searches three lists:
 
 - **Your own**, under `boards` in `config/config.yaml`.
-- **Built-in**, in `app/companies.yaml`, including about 1,700 companies on Lever. A scan
+- **Built-in**, in `app/companies.yaml`, including about 2,000 companies on Lever. A scan
   tells you when one is no longer on its job board.
 - **Self-updating**, taken from [Common Crawl](https://commoncrawl.org), a free public archive of web addresses. Each
   scan checks for a new index, which comes out about once a month, and adds the Greenhouse and Ashby companies in it.
