@@ -6,7 +6,17 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 import yaml
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, ValidationError, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    ValidationError,
+    model_validator,
+)
+
+from app.places import country_code
 
 CONFIG_PATH = Path(os.environ.get("CONFIG_PATH", "config/config.yaml"))
 
@@ -25,6 +35,13 @@ Text = Annotated[str, Field(min_length=1)]
 TextList = Annotated[list[Text], EmptyList]
 
 
+def as_country(value: str) -> str:
+    code = country_code(value)
+    if not code:
+        raise ValueError(f"'{value}' is not a country this app knows. Use one such as US or Canada")
+    return code
+
+
 class Search(Section):
     titles: Annotated[list[Text], Field(min_length=1)]
     skills: TextList = []
@@ -32,6 +49,7 @@ class Search(Section):
     min_skills: int = Field(1, ge=0)
     exclude_titles: TextList = []
     locations: TextList = []
+    remote_in: Annotated[list[Annotated[str, AfterValidator(as_country)]], EmptyList] = []
     max_age_days: int | None = Field(None, gt=0)
 
     @model_validator(mode="after")

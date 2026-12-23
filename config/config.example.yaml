@@ -41,8 +41,13 @@ search:
     - Lead
 
   # Keep only jobs whose location contains one of these. Leave empty for anywhere.
-  # Use "Remote" to match remote jobs.
+  # This compares text only. For remote jobs, use remote_in below instead of "Remote".
   locations: ["Chicago", "Remote, US", "Remote - US", "New York, NY"]
+
+  # Also keep remote jobs that can be done from these countries, however the company
+  # writes it: "Remote - US", "Americas (Remote)", "Remote" and so on. Jobs that do not
+  # say where are kept. Leave empty to use only the locations above.
+  remote_in: [US]
 
   # Only jobs posted within this many days. Remove the line for no limit.
   max_age_days: 7

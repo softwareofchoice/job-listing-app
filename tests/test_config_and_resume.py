@@ -69,3 +69,12 @@ def test_a_list_with_nothing_under_it_is_empty(tmp_path):
     path = tmp_path / "config.yaml"
     path.write_text("resume: a.pdf\nsearch: {titles: [Engineer], skills: [Python], locations: }\n")
     assert load_config(path).search.locations == []
+
+
+def test_unknown_country(tmp_path):
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "resume: a.pdf\nsearch: {titles: [Engineer], skills: [Go], remote_in: [Mars]}\n"
+    )
+    with pytest.raises(ConfigError, match="'Mars' is not a country"):
+        load_config(path)

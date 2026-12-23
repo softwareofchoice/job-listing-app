@@ -34,6 +34,9 @@ class Job:
     description: str
     posted_at: datetime | None
     salary: str | None = None
+    remote: bool = False
+    # Where the job board itself says the job is, if it does. Codes or names.
+    countries: tuple[str, ...] = ()
 
 
 # Decides from a job's title, date and place whether its description is needed.
@@ -111,10 +114,11 @@ def parse_greenhouse(data: dict, board: Board, wanted: Wanted = everything) -> l
                 external_id=str(job["id"]),
                 title=tidy(job["title"]),
                 company=board.name or tidy(job.get("company_name") or "") or company_name(board),
-                location=(job.get("location") or {}).get("name") or "",
+                location=(location := (job.get("location") or {}).get("name") or ""),
                 url=_web_url(job["absolute_url"]),
                 description="",
                 posted_at=_iso(job.get("first_published") or job.get("updated_at")),
+                remote=_says_remote(location, job["title"]),
             ),
             wanted,
             # Greenhouse returns HTML that has itself been escaped.
@@ -144,11 +148,13 @@ def parse_lever(data: list, board: Board, wanted: Wanted = everything) -> list[J
             external_id=job["id"],
             title=tidy(job["text"]),
             company=company_name(board),
-            location=_location(places, job.get("workplaceType") == "remote"),
+            location=(location := _location(places, job.get("workplaceType") == "remote")),
             url=_web_url(job["hostedUrl"]),
             description="",
             posted_at=datetime.fromtimestamp(created / 1000, UTC) if created else None,
             salary=_lever_salary(job.get("salaryRange")),
+            remote=_says_remote(location),
+            countries=tuple(filter(None, [job.get("country")])),
         )
         jobs.append(_described(parsed, wanted, lambda job=job: _lever_description(job)))
     return jobs
@@ -163,15 +169,20 @@ def parse_ashby(data: dict, board: Board, wanted: Wanted = everything) -> list[J
                 external_id=job["id"],
                 title=tidy(job["title"]),
                 company=company_name(board),
-                location=_location(
-                    [job.get("location") or ""]
-                    + [place["location"] for place in job.get("secondaryLocations") or []],
-                    bool(job.get("isRemote")),
+                location=(
+                    location := _location(
+                        [job.get("location") or ""]
+                        + [place["location"] for place in job.get("secondaryLocations") or []],
+                        # "isRemote" is also set for hybrid jobs.
+                        bool(job.get("isRemote")) and job.get("workplaceType") in (None, "Remote"),
+                    )
                 ),
                 url=_web_url(job["jobUrl"]),
                 description="",
                 posted_at=_iso(job.get("publishedAt")),
                 salary=(job.get("compensation") or {}).get("compensationTierSummary"),
+                remote=_says_remote(location),
+                countries=_ashby_countries(job),
             ),
             wanted,
             lambda job=job: tidy(job.get("descriptionPlain") or ""),
@@ -190,6 +201,20 @@ def _location(places: list[str], remote: bool) -> str:
     if remote and "remote" not in text.lower():
         text = f"{text} (Remote)".strip()
     return text
+
+
+def _says_remote(*texts: str) -> bool:
+    return any(re.search(r"\bremote|\banywhere\b", text, re.IGNORECASE) for text in texts)
+
+
+def _ashby_countries(job: dict) -> tuple[str, ...]:
+    addresses = [
+        (place.get("address") or {}).get("postalAddress") or {}
+        for place in [job, *(job.get("secondaryLocations") or [])]
+    ]
+    return tuple(
+        address["addressCountry"] for address in addresses if address.get("addressCountry")
+    )
 
 
 def _lever_salary(pay: dict | None) -> str | None:

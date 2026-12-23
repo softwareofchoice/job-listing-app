@@ -144,3 +144,21 @@ def test_tries_again_when_busy_or_disconnected(monkeypatch):
 
     http = httpx.Client(transport=httpx.MockTransport(answer))
     assert fetch_jobs(http, "ashby", ACME) == []
+
+
+def test_ashby_marks_hybrid_jobs_as_remote_too():
+    job = {
+        "id": "a",
+        "title": "Engineer",
+        "location": "Americas",
+        "isRemote": True,
+        "workplaceType": "Remote",
+        "address": {"postalAddress": {"addressCountry": "United States"}},
+        "jobUrl": "https://example.com/a",
+        "descriptionPlain": "",
+    }
+    hybrid_job = job | {"location": "Boston", "workplaceType": "Hybrid"}
+    [remote, hybrid] = parse_ashby({"jobs": [job, hybrid_job]}, ACME)
+    assert (remote.location, remote.remote) == ("Americas (Remote)", True)
+    assert remote.countries == ("United States",)
+    assert (hybrid.location, hybrid.remote) == ("Boston", False)
