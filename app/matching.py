@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 
 from app.config import Search
+from app.places import open_to
 from app.sources import Job
 
 PHRASES = {
@@ -71,6 +72,18 @@ def mentions(text: str, term: str) -> bool:
     return re.search(rf"(?<![\w]){pattern}(?![\w+#])", text, flags) is not None
 
 
+def right_place(job: Job, search: Search) -> bool:
+    if not search.locations and not search.remote_in:
+        return True
+    if any(mentions(job.location, place) for place in search.locations):
+        return True
+    return (
+        job.remote
+        and bool(search.remote_in)
+        and open_to(job.location, job.title, job.countries, search.remote_in)
+    )
+
+
 def could_match(job: Job, search: Search, now: datetime) -> bool:
     """Checks everything except skills, so the description is not needed yet."""
     if search.max_age_days and job.posted_at:
@@ -78,7 +91,7 @@ def could_match(job: Job, search: Search, now: datetime) -> bool:
             return False
     if any(mentions(job.title, term) for term in search.exclude_titles):
         return False
-    if search.locations and not any(mentions(job.location, place) for place in search.locations):
+    if not right_place(job, search):
         return False
     return title_match(job.title, search.titles) >= search.min_title_match
 

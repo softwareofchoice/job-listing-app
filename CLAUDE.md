@@ -29,6 +29,8 @@ and has Claude or Ollama rank them against a resume. The goal is a daily job sea
 
 ## Facts that were hard to find
 
+- Ashby sets `isRemote` for hybrid jobs too, so `workplaceType` decides. `app/places.py` was tuned on the location text
+  of about 7,500 real remote jobs.
 - Lever blocked Common Crawl in late 2025. The Lever names in `app/companies.yaml` come from older indexes and were
   each checked. New ones come only from JobsPipe or the user.
 - `index.commoncrawl.org` is often down, so the list of indexes is read from `data.commoncrawl.org`. Reading everything

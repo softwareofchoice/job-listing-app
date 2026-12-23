@@ -45,6 +45,15 @@ With `daily_scan` set in the config, the app scans at that time every day while 
 starts again if it was off. Set `time_zone` to yours. Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
 first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
 
+### Locations
+
+A job is kept if it meets either of these settings under `search`. With both empty, jobs anywhere are kept.
+
+- `locations` compares text: `Chicago` keeps "Chicago, IL". Use it for places where you can go to an office.
+- `remote_in` lists countries you can work from. It keeps remote jobs open to them, such as "Americas (Remote)" for
+  `US`, and leaves out ones for other countries. It uses the location text, then the country given by Lever or Ashby.
+  Hybrid jobs do not count as remote.
+
 ### Email after each scan
 
 Optional. The email lists the 10 best jobs that the scan found for the first time, links to the postings, and says if

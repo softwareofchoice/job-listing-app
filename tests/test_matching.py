@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -78,6 +79,18 @@ def test_match_reports_skills_found():
 )
 def test_jobs_outside_the_settings_are_skipped(settings):
     assert match_job(job(), search(**settings), NOW) is None
+
+
+def test_remote_in_adds_to_locations():
+    settings = search(locations=["Chicago"], remote_in=["United States"])
+    remote = replace(job(), location="Americas (Remote)", remote=True)
+    assert match_job(remote, settings, NOW)
+    assert match_job(replace(job(), location="Chicago, IL"), settings, NOW)
+    assert match_job(replace(remote, location="Europe (Remote)"), settings, NOW) is None
+    assert match_job(replace(job(), location="Dallas, TX"), settings, NOW) is None
+    # Without remote_in, only the text counts, as before.
+    assert match_job(remote, search(locations=["Chicago"]), NOW) is None
+    assert match_job(replace(job(), location="Dallas, TX"), search(), NOW)
 
 
 def test_remote_location():
