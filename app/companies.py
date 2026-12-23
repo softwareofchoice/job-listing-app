@@ -4,11 +4,12 @@ import re
 from collections.abc import Iterable
 from functools import cache
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import yaml
 
 from app.config import Board, Config
+from app.sources import company_name
 
 SOURCES = ("greenhouse", "lever", "ashby")
 SITES = {
@@ -16,6 +17,11 @@ SITES = {
     "boards.greenhouse.io": "greenhouse",
     "jobs.lever.co": "lever",
     "jobs.ashbyhq.com": "ashby",
+}
+BOARD_URLS = {
+    "greenhouse": "https://job-boards.greenhouse.io/",
+    "lever": "https://jobs.lever.co/",
+    "ashby": "https://jobs.ashbyhq.com/",
 }
 
 
@@ -64,3 +70,26 @@ def boards_to_scan(
         if not is_excluded(config, board.board, board.name):
             unique.setdefault((source, board.board.casefold()), (source, board))
     return list(unique.values())
+
+
+def list_companies(config: Config, dates: dict[tuple[str, str], dict]) -> list[dict]:
+    """The companies the next scan checks, by name. `dates` describes the ones found."""
+    own = {(source, board.board.casefold()) for source, board in own_boards(config)}
+    listed = {(source, board.board.casefold()) for source, board in built_in()}
+    active = [(source, row["board"]) for (source, _), row in dates.items() if row["active"]]
+    companies = []
+    for source, board in boards_to_scan(config, active):
+        key = (source, board.board.casefold())
+        row = dates.get(key) or {}
+        companies.append(
+            {
+                "source": source,
+                "board": board.board,
+                "name": unquote(company_name(board)),
+                "url": BOARD_URLS[source] + board.board,
+                "origin": "own" if key in own else "built_in" if key in listed else "found",
+                "added_at": row.get("added_at"),
+                "last_read_at": row.get("last_ok_at"),
+            }
+        )
+    return sorted(companies, key=lambda item: (item["name"].casefold(), item["source"]))

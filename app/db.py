@@ -81,6 +81,12 @@ def companies(conn) -> list[tuple[str, str]]:
     return [(row["source"], row["board"]) for row in rows]
 
 
+def company_dates(conn) -> dict[tuple[str, str], dict]:
+    """When each company of that list was added and last read, by (service, lowercase board)."""
+    rows = conn.execute("SELECT source, board, added_at, last_ok_at, active FROM companies")
+    return {(row["source"], row["board"].casefold()): row for row in rows}
+
+
 def index_was_read(conn, name: str) -> bool:
     return bool(conn.execute("SELECT 1 FROM company_indexes WHERE name = %s", [name]).fetchone())
 

@@ -92,7 +92,7 @@ def _web_url(value: str) -> str:
     return value
 
 
-def _company(board: Board) -> str:
+def company_name(board: Board) -> str:
     # Some addresses end in a number, such as acme-2, because "acme" was taken.
     return board.name or re.sub(r"-\d+$", "", board.board).replace("-", " ").title()
 
@@ -110,7 +110,7 @@ def parse_greenhouse(data: dict, board: Board, wanted: Wanted = everything) -> l
                 board=board.board,
                 external_id=str(job["id"]),
                 title=tidy(job["title"]),
-                company=board.name or tidy(job.get("company_name") or "") or _company(board),
+                company=board.name or tidy(job.get("company_name") or "") or company_name(board),
                 location=(job.get("location") or {}).get("name") or "",
                 url=_web_url(job["absolute_url"]),
                 description="",
@@ -143,7 +143,7 @@ def parse_lever(data: list, board: Board, wanted: Wanted = everything) -> list[J
             board=board.board,
             external_id=job["id"],
             title=tidy(job["text"]),
-            company=_company(board),
+            company=company_name(board),
             location=_location(places, job.get("workplaceType") == "remote"),
             url=_web_url(job["hostedUrl"]),
             description="",
@@ -162,7 +162,7 @@ def parse_ashby(data: dict, board: Board, wanted: Wanted = everything) -> list[J
                 board=board.board,
                 external_id=job["id"],
                 title=tidy(job["title"]),
-                company=_company(board),
+                company=company_name(board),
                 location=_location(
                     [job.get("location") or ""]
                     + [place["location"] for place in job.get("secondaryLocations") or []],
