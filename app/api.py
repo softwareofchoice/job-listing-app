@@ -6,16 +6,18 @@ from datetime import datetime
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Path, Request
+from fastapi import FastAPI, HTTPException, Path, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
 from app import db
+from app.companies import list_companies
 from app.config import ConfigError, Weights, load_config
 from app.scan import ScanRunning, close_interrupted_on_startup, start_in_background
 from app.schedule import run_until
 
 Source = Literal["greenhouse", "lever", "ashby"]
+COMPANIES_PER_PAGE = 100
 JobId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 
@@ -82,6 +84,25 @@ class JobsPipeTotals(BaseModel):
     jobs: int
     new_companies: int
     checked_at: datetime
+
+
+class Company(BaseModel):
+    source: Source
+    board: str
+    name: str
+    url: str
+    origin: Literal["own", "built_in", "found"]  # "own" is from config.yaml.
+    # Null for companies that are only in config.yaml or the built-in list.
+    added_at: datetime | None
+    last_read_at: datetime | None
+
+
+class CompanyList(BaseModel):
+    total: int
+    page: int  # The last page when a later one was asked for.
+    pages: int
+    companies: list[Company]
+    config_problem: str | None
 
 
 @asynccontextmanager
@@ -176,3 +197,39 @@ def get_jobspipe() -> list[JobsPipeTotals]:
     """What JobsPipe has cost and found so far, for each service."""
     with db.connect() as conn:
         return db.jobspipe_totals(conn)
+
+
+@app.get("/api/companies")
+def get_companies(
+    q: str = "",
+    source: Source | None = None,
+    sort: Literal["name", "newest"] = "name",
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> CompanyList:
+    """The companies the next scan checks, 100 to a page. `q` searches names."""
+    try:
+        config = load_config()
+    except ConfigError as error:
+        return CompanyList(total=0, page=1, pages=1, companies=[], config_problem=str(error))
+    with db.connect() as conn:
+        found = list_companies(config, db.company_dates(conn))
+    search = q.strip().casefold()
+    found = [
+        item
+        for item in found
+        if source in (None, item["source"])
+        and (search in item["name"].casefold() or search in item["board"].casefold())
+    ]
+    if sort == "newest":
+        # Sorting keeps the order by name among equal dates.
+        found.sort(key=lambda item: -item["added_at"].timestamp() if item["added_at"] else 0)
+    pages = max(1, -(-len(found) // COMPANIES_PER_PAGE))
+    page = min(page, pages)
+    start = (page - 1) * COMPANIES_PER_PAGE
+    return CompanyList(
+        total=len(found),
+        page=page,
+        pages=pages,
+        companies=found[start : start + COMPANIES_PER_PAGE],
+        config_problem=None,
+    )

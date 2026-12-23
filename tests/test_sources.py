@@ -81,7 +81,7 @@ def test_ashby_skips_unlisted_jobs():
     [("acme-inc", "Acme Inc"), ("acme-2", "Acme"), ("lab37", "Lab37"), ("7-eleven", "7 Eleven")],
 )
 def test_company_name_from_address(board, company):
-    assert sources._company(Board(board=board)) == company
+    assert sources.company_name(Board(board=board)) == company
 
 
 def test_text_cleanup():

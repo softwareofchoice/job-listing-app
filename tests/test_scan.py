@@ -466,6 +466,42 @@ def test_api(setup):
         assert "not valid YAML" in client.get("/api/status").json()["config_problem"]
 
 
+def test_api_lists_companies(setup, monkeypatch):
+    _, _, path = setup
+    with db.connect() as conn:
+        # ACME repeats a board from the config, and Gone was dropped.
+        found = [("greenhouse", "ACME"), ("ashby", "new%20co"), ("ashby", "Gone")]
+        db.add_companies(conn, found)
+        conn.execute("UPDATE companies SET active = false WHERE board = 'Gone'")
+    with TestClient(api.app, base_url="http://localhost") as client:
+
+        def get(query=""):
+            return client.get(f"/api/companies{query}").json()
+
+        assert get()["total"] == 2  # Found companies are only scanned with auto_update.
+        path.write_text(CONFIG.replace("use_built_in: false", "auto_update: true"))
+        monkeypatch.setattr("app.companies.built_in", lambda: (("lever", Board(board="listed")),))
+        result = get()
+        assert [(item["name"], item["origin"]) for item in result["companies"]] == [
+            ("Acme", "own"),
+            ("Listed", "built_in"),
+            ("New Co", "found"),
+            ("Other", "own"),
+        ]
+        assert result["companies"][2]["url"] == "https://jobs.ashbyhq.com/new%20co"
+        assert result["companies"][1]["added_at"] is None
+        assert get("?sort=newest")["companies"][-1]["added_at"] is None
+        assert [item["board"] for item in get("?q=NEW co")["companies"]] == ["new%20co"]
+        assert get("?source=lever")["total"] == 2
+
+        monkeypatch.setattr(api, "COMPANIES_PER_PAGE", 3)
+        last = get("?page=9")
+        assert (last["page"], last["pages"], len(last["companies"])) == (2, 2, 1)
+        assert client.get("/api/companies?page=0").status_code == 422
+        path.write_text("resume: [")
+        assert "not valid YAML" in get()["config_problem"]
+
+
 def test_api_sorts_by_posting_date(setup):
     boards, _, path = setup
     path.write_text(CONFIG.replace("max_jobs_per_scan: 2", "max_jobs_per_scan: 3"))
