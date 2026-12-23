@@ -121,7 +121,7 @@ The first check looks back 7 days, and later ones cover the time since the last 
 first time it is returned in a month, even from a company you already have. `jobspipe.max_jobs_per_day` limits this.
 
 To see whether Greenhouse and Ashby are worth paying for, set `sources: [lever, greenhouse, ashby]` and
-`max_jobs_per_day: 100` for one scan. **New companies** in job-tracker then shows the jobs used and new companies for each service.
+`max_jobs_per_day: 100` for one scan. **Companies** in job-tracker then shows the jobs used and new companies for each service.
 Remove the ones that find few new companies.
 
 ## API
@@ -135,6 +135,7 @@ The full reference is at <http://localhost:8000/docs> while the app is running.
 | `GET /api/jobs/{id}` | One job with its description and scores |
 | `PATCH /api/jobs/{id}` | Hides or shows a job, with `{"hidden": true}` or `{"hidden": false}` |
 | `POST /api/scans` | Starts a scan, or returns 409 if one is running |
+| `GET /api/companies?q=&source=&sort=name&page=1` | The companies the next scan checks, 100 to a page. `sort` is `name` or `newest` (by the date found) |
 | `GET /api/jobspipe` | Jobs used and new companies found through JobsPipe |
 
 Requests that a browser sends from another website are refused.
