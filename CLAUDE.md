@@ -25,6 +25,7 @@ and has Claude or Ollama rank them against a resume. The goal is a daily job sea
   never stops the scan.
 - Existing config files must stay valid. New settings need defaults.
 - `config/config.example.yaml` holds the owner's own values. Do not change them, or make tests depend on them.
+- The database can be far away (AWS), so a scan saves many boards at once. One call for each board took over 20 minutes.
 - API keys and mail settings go in `.env`, never in the config or the repository.
 
 ## Facts that were hard to find

@@ -20,7 +20,8 @@ def connect(**kwargs) -> psycopg.Connection:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL must be set (see .env.example)")
-    return psycopg.connect(url, row_factory=dict_row, **kwargs)
+    # A scan can leave its connection unused for minutes, which routers may otherwise close.
+    return psycopg.connect(url, row_factory=dict_row, keepalives_idle=30, **kwargs)
 
 
 def migrate() -> None:
@@ -39,14 +40,27 @@ def migrate() -> None:
                 print(f"Applied migration {path.name}")
 
 
-def save_board(conn, source: str, board: str, matches: list[tuple[Job, Match]]) -> None:
-    """Stores a board's matching jobs and marks its other stored jobs inactive."""
+def save_boards(conn, boards: list[tuple[str, str, list[tuple[Job, Match]] | None]]) -> None:
+    """Stores what was read from each (service, board): its matching jobs, or None if it is gone.
+
+    A board's other stored jobs become inactive. Many boards are saved at once, because the
+    database can be far away.
+    """
+    if not boards:
+        return
+    found = [(source, board) for source, board, matches in boards if matches is not None]
+    gone = [(source, board) for source, board, matches in boards if matches is None]
+    jobs = [vars(job) | vars(match) for _, _, matches in boards for job, match in matches or []]
     with conn.transaction():
         conn.execute(
-            "UPDATE jobs SET active = false WHERE source = %s AND board = %s", [source, board]
+            """
+            UPDATE jobs SET active = false FROM unnest(%s::text[], %s::text[]) AS b (source, board)
+            WHERE jobs.active AND jobs.source = b.source AND jobs.board = b.board
+            """,
+            columns(found + gone),
         )
-        for job, match in matches:
-            conn.execute(
+        if jobs:
+            conn.cursor().executemany(
                 """
                 INSERT INTO jobs (source, board, external_id, title, company, location, url,
                     salary, description, posted_at, title_match, matched_skills)
@@ -60,8 +74,32 @@ def save_board(conn, source: str, board: str, matches: list[tuple[Job, Match]]) 
                     title_match = excluded.title_match, matched_skills = excluded.matched_skills,
                     active = true, last_seen_at = now()
                 """,
-                vars(job) | vars(match),
+                jobs,
             )
+        if found:
+            conn.execute(
+                """
+                UPDATE companies SET last_ok_at = now(), misses = 0
+                FROM unnest(%s::text[], %s::text[]) AS b (source, board)
+                WHERE companies.source = b.source AND companies.board = b.board
+                """,
+                columns(found),
+            )
+        if gone:
+            # Drops a company that never worked, or was missing in three scans in a row.
+            conn.execute(
+                """
+                UPDATE companies
+                SET misses = misses + 1, active = last_ok_at IS NOT NULL AND misses < 2
+                FROM unnest(%s::text[], %s::text[]) AS b (source, board)
+                WHERE companies.source = b.source AND companies.board = b.board
+                """,
+                columns(gone),
+            )
+
+
+def columns(pairs: list[tuple[str, str]]) -> list[list[str]]:
+    return [[first for first, _ in pairs], [second for _, second in pairs]]
 
 
 def deactivate_other_boards(conn, boards: list[tuple[str, str]]) -> None:
@@ -71,7 +109,7 @@ def deactivate_other_boards(conn, boards: list[tuple[str, str]]) -> None:
         UPDATE jobs SET active = false
         WHERE active AND (source, board) NOT IN (SELECT * FROM unnest(%s::text[], %s::text[]))
         """,
-        [[source for source, _ in boards], [board for _, board in boards]],
+        columns(boards),
     )
 
 
@@ -100,7 +138,7 @@ def add_companies(conn, boards: list[tuple[str, str]]) -> int:
         ON CONFLICT (source, lower(board)) DO UPDATE SET active = true, misses = 0
             WHERE NOT companies.active
         """,
-        [[source for source, _ in boards], [board for _, board in boards]],
+        columns(boards),
     ).rowcount
 
 
@@ -146,22 +184,6 @@ def jobspipe_totals(conn) -> list[dict]:
         FROM jobspipe_checks GROUP BY source ORDER BY source
         """
     ).fetchall()
-
-
-def record_company(conn, source: str, board: str, found: bool) -> None:
-    """Drops a company whose board never worked, or was missing in three scans in a row."""
-    conn.execute(
-        """
-        UPDATE companies SET last_ok_at = now(), misses = 0
-        WHERE source = %s AND board = %s
-        """
-        if found
-        else """
-        UPDATE companies SET misses = misses + 1, active = last_ok_at IS NOT NULL AND misses < 2
-        WHERE source = %s AND board = %s
-        """,
-        [source, board],
-    )
 
 
 # Not "since the last scan", so an extra scan during the day does not empty the list.

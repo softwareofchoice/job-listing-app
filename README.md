@@ -162,6 +162,9 @@ docker compose exec app python -m app.scan
 Tables are created at startup from the numbered files in `db/migrations`. To change the schema, add a new file that is
 safe to run twice.
 
+To keep it on AWS and use it from several computers, follow
+[the guide in job-tracker](https://github.com/softwareofchoice/job-tracker/tree/main/aws), which covers both apps.
+
 ## Run without Docker
 
 Requires Python 3.12 or newer. This uses the Compose database:
