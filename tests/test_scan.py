@@ -5,6 +5,7 @@ The tables in that database are emptied, so do not point it at your own data.
 
 import json
 import os
+import time
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -369,6 +370,7 @@ def test_new_jobs(setup):
 
 def test_daily_scan_runs_once_a_day_and_catches_up(setup, monkeypatch):
     _, _, path = setup
+    monkeypatch.setattr(schedule, "last_started", None)
     monkeypatch.setattr(schedule, "load_config", lambda: web_config(path))
     monkeypatch.setattr(schedule, "start_in_background", lambda: scan.Scan().run())
     now = datetime.now(UTC)
@@ -378,7 +380,30 @@ def test_daily_scan_runs_once_a_day_and_catches_up(setup, monkeypatch):
     assert schedule.start_if_due(now)
     assert not schedule.start_if_due(now)
     assert not schedule.start_if_due(now + timedelta(hours=23))
+    with monkeypatch.context() as patch:
+        patch.setattr(db, "connect", lambda: pytest.fail("woke the database"))
+        assert not schedule.start_if_due(now)
     assert schedule.start_if_due(now + timedelta(days=3))
+
+
+def test_slow_steps_keep_the_database_awake(setup, monkeypatch):
+    monkeypatch.setattr(scan, "KEEP_AWAKE_SECONDS", 0.05)
+    first = scan.Scan()
+    query = "SELECT query FROM pg_stat_activity WHERE pid = %s"
+    with db.connect(autocommit=True) as conn:
+        for _ in range(100):
+            if conn.execute(query, [first.conn.info.backend_pid]).fetchone()["query"] == "SELECT 1":
+                break
+            time.sleep(0.05)
+        else:
+            pytest.fail("no query was sent")
+    assert first.run() == "done"
+
+
+def test_refuses_pooled_connections(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:p@ep-x-1-pooler.aws.neon.tech/neondb")
+    with pytest.raises(RuntimeError, match="pooling"):
+        db.connect()
 
 
 def test_llm_problems(setup):

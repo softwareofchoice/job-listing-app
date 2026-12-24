@@ -25,7 +25,9 @@ and has Claude or Ollama rank them against a resume. The goal is a daily job sea
   never stops the scan.
 - Existing config files must stay valid. New settings need defaults.
 - `config/config.example.yaml` holds the owner's own values. Do not change them, or make tests depend on them.
-- The database can be far away (AWS), so a scan saves many boards at once. One call for each board took over 20 minutes.
+- The database can be far away (Neon), so a scan saves many boards at once. One call for each board took over 20 minutes.
+- Neon sleeps after 5 minutes without queries, which also drops the scan lock. A running scan therefore sends a query
+  every minute, and nothing may query on a timer otherwise. `schedule.py` only asks when a daily scan is due.
 - API keys and mail settings go in `.env`, never in the config or the repository.
 
 ## Facts that were hard to find

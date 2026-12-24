@@ -41,8 +41,11 @@ second prints a warning that this network was not created for it, which is expec
 
 ### Each day
 
-With `daily_scan` set in the config, the app scans at that time every day while it is running, and catches up when it
-starts again if it was off. Set `time_zone` to yours. Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
+Choose **Scan now** in job-tracker when you want new jobs. To scan automatically instead, set `at` under `daily_scan` in
+the config, and `time_zone` to yours. The app then scans at that time every day while it is running, and catches up when
+it starts again if it was off.
+
+Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
 first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
 
 ### Locations
@@ -162,8 +165,8 @@ docker compose exec app python -m app.scan
 Tables are created at startup from the numbered files in `db/migrations`. To change the schema, add a new file that is
 safe to run twice.
 
-To keep it on AWS and use it from several computers, follow
-[the guide in job-tracker](https://github.com/softwareofchoice/job-tracker/tree/main/aws), which covers both apps.
+To keep it on Neon, a hosted Postgres that sleeps when idle, and use it from several computers, follow
+[the guide in job-tracker](https://github.com/softwareofchoice/job-tracker/blob/main/docs/neon.md), which covers both apps.
 
 ## Run without Docker
 

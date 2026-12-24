@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 
 import httpx
+import psycopg
 
 from app import db
 from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
@@ -31,6 +32,7 @@ from app.sources import BoardNotFound, Job, SourceError, fetch_jobs
 
 BOARDS_AT_ONCE = 4
 SAVE_EVERY_SECONDS = 2
+KEEP_AWAKE_SECONDS = 60
 
 
 def summary(names: list[str]) -> str:
@@ -57,6 +59,16 @@ class Scan:
         row = self.conn.execute("INSERT INTO scans (status) VALUES ('running') RETURNING id")
         self.id = row.fetchone()["id"]
         self.problems: list[str] = []
+        self.finished = threading.Event()
+        threading.Thread(target=self.keep_awake, daemon=True).start()
+
+    def keep_awake(self) -> None:
+        """Slow steps send no queries. A database that sleeps when idle would drop the lock."""
+        while not self.finished.wait(KEEP_AWAKE_SECONDS):
+            try:
+                self.conn.execute("SELECT 1")
+            except psycopg.Error:
+                return  # The scan itself reports a lost connection.
 
     def update(self, **values) -> None:
         columns = ", ".join(f"{name} = %({name})s" for name in values)
@@ -83,6 +95,7 @@ class Scan:
         finally:
             self.update(status=status, finished_at=datetime.now(UTC))
             self.email(config.weights if config else Weights())
+            self.finished.set()
             self.conn.close()  # Also releases the lock.
         return status
 

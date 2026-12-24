@@ -20,6 +20,11 @@ def connect(**kwargs) -> psycopg.Connection:
     url = os.environ.get("DATABASE_URL")
     if not url:
         raise RuntimeError("DATABASE_URL must be set (see .env.example)")
+    if "-pooler." in url:
+        raise RuntimeError(
+            "DATABASE_URL uses Neon's connection pooling, which breaks scans. Turn off "
+            "Connection pooling where you copy the address, or remove -pooler from it."
+        )
     # A scan can leave its connection unused for minutes, which routers may otherwise close.
     return psycopg.connect(url, row_factory=dict_row, keepalives_idle=30, **kwargs)
 

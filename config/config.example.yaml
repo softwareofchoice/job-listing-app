@@ -52,10 +52,10 @@ search:
   # Only jobs posted within this many days. Remove the line for no limit.
   max_age_days: 7
 
-# Scans once a day while the app is running. If it was off at this time, it scans
-# when it starts again. Remove "at" to scan only when you choose "Scan now".
+# Set "at" to scan once a day while the app is running. If it was off at this time, it
+# scans when it starts again. Without it, scans run only when you choose "Scan now".
 daily_scan:
-  at: "07:00"
+  # at: "07:00"
   time_zone: America/Chicago
 
 # Anything else the LLM should weigh, in plain words.
