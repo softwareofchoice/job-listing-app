@@ -50,6 +50,20 @@ def test_no_daily_scan_without_a_time_or_config(monkeypatch):
     assert not schedule.start_if_due(at("2026-12-22T13:00:00+00:00"))
 
 
+@pytest.mark.parametrize(
+    "section",
+    ["", "daily_scan:\n", "daily_scan:\n  # at: 07:00\n", "daily_scan: {time_zone: UTC}\n"],
+)
+def test_daily_scan_is_optional(tmp_path, monkeypatch, section):
+    path = tmp_path / "config.yaml"
+    path.write_text("resume: r\nsearch: {titles: [a], min_skills: 0}\n" + section)
+    config = load_config(path)
+    assert config.daily_scan.at is None
+    monkeypatch.setattr(schedule, "load_config", lambda: config)
+    monkeypatch.setattr(schedule, "start_in_background", lambda: pytest.fail("started"))
+    assert not schedule.start_if_due(at("2026-12-22T13:00:00+00:00"))
+
+
 def test_auto_update_follows_built_in_unless_set():
     assert Companies().auto_update
     assert not Companies(use_built_in=False).auto_update
