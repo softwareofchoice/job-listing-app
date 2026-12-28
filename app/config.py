@@ -148,7 +148,11 @@ class Config(Section):
     resume: Text
     years_of_experience: float | None = Field(None, ge=0, le=70)
     search: Search
-    daily_scan: DailyScan = DailyScan()
+    # Optional: without a time, scans only start when asked for.
+    # "daily_scan:" with every line commented out is null in YAML.
+    daily_scan: Annotated[
+        DailyScan, BeforeValidator(lambda value: {} if value is None else value)
+    ] = DailyScan()
     preferences: str = ""
     companies: Companies = Companies()
     # "boards:" with every entry commented out is null in YAML.

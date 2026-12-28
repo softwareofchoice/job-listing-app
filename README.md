@@ -41,12 +41,12 @@ second prints a warning that this network was not created for it, which is expec
 
 ### Each day
 
-Choose **Scan now** in job-tracker when you want new jobs. To scan automatically instead, set `at` under `daily_scan` in
-the config, and `time_zone` to yours. The app then scans at that time every day while it is running, and catches up when
-it starts again if it was off.
+`daily_scan` in the config is optional: without it, the app scans only when you choose **Scan now**. With it set,
+the app scans at that time every day while it is running, and catches up when it starts again if it was off. Set
+`time_zone` to yours.
 
-Open **New** in job-tracker to see jobs found in the last 24 hours, best fit
-first. New jobs are also ranked before older ones, up to `max_jobs_per_scan`.
+Open **New** in job-tracker to see jobs found in the last 24 hours, best fit first. New jobs are also ranked before
+older ones, up to `max_jobs_per_scan`.
 
 ### Locations
 
