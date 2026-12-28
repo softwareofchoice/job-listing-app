@@ -55,7 +55,7 @@ search:
 # Optional. Scans once a day while the app is running. If it was off at this time, it
 # scans when it starts again. Remove this section to scan only when you choose "Scan now".
 daily_scan:
-  at: "07:00"
+  # at: "07:00"
   time_zone: America/Chicago
 
 # Anything else the LLM should weigh, in plain words.

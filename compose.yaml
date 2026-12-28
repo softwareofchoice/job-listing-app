@@ -9,7 +9,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: postgres://joblistings:${POSTGRES_PASSWORD:-joblistings}@db:5432/joblistings
+      DATABASE_URL: ${REMOTE_DATABASE_URL:-postgres://joblistings:${POSTGRES_PASSWORD:-joblistings}@db:5432/joblistings}
       OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
       # No value: each is passed through only when it is set in .env or your shell.
       ANTHROPIC_API_KEY:

@@ -5,10 +5,12 @@ Run through the API, or from the command line with: python -m app.scan
 
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 
 import httpx
+import psycopg
 
 from app import db
 from app.companies import SOURCES, boards_to_scan, is_excluded, own_boards
@@ -29,6 +31,8 @@ from app.resume import read_resume
 from app.sources import BoardNotFound, Job, SourceError, fetch_jobs
 
 BOARDS_AT_ONCE = 4
+SAVE_EVERY_SECONDS = 2
+KEEP_AWAKE_SECONDS = 60
 
 
 def summary(names: list[str]) -> str:
@@ -55,6 +59,16 @@ class Scan:
         row = self.conn.execute("INSERT INTO scans (status) VALUES ('running') RETURNING id")
         self.id = row.fetchone()["id"]
         self.problems: list[str] = []
+        self.finished = threading.Event()
+        threading.Thread(target=self.keep_awake, daemon=True).start()
+
+    def keep_awake(self) -> None:
+        """Slow steps send no queries. A database that sleeps when idle would drop the lock."""
+        while not self.finished.wait(KEEP_AWAKE_SECONDS):
+            try:
+                self.conn.execute("SELECT 1")
+            except psycopg.Error:
+                return  # The scan itself reports a lost connection.
 
     def update(self, **values) -> None:
         columns = ", ".join(f"{name} = %({name})s" for name in values)
@@ -81,6 +95,7 @@ class Scan:
         finally:
             self.update(status=status, finished_at=datetime.now(UTC))
             self.email(config.weights if config else Weights())
+            self.finished.set()
             self.conn.close()  # Also releases the lock.
         return status
 
@@ -114,6 +129,8 @@ class Scan:
         gone: list[str] = []
         unread: list[str] = []
         reason = ""
+        unsaved: list[tuple[str, str, list[tuple[Job, Match]] | None]] = []
+        saved_at = time.monotonic()
 
         def read(source: str, board: Board) -> tuple[int, list[tuple[Job, Match]]]:
             def wanted(job: Job) -> bool:
@@ -140,8 +157,7 @@ class Scan:
                     except SourceError as error:
                         missing = isinstance(error, BoardNotFound)
                         if missing:
-                            db.save_board(self.conn, source, board.board, [])
-                            db.record_company(self.conn, source, board.board, False)
+                            unsaved.append((source, board.board, None))
                         # For other errors, jobs already stored for the board stay as they are.
                         if (source, board.board) in own:
                             self.problem(str(error))
@@ -150,12 +166,15 @@ class Scan:
                             (gone if missing else unread).append(board.name or board.board)
                             reason = reason if missing else str(error)
                     else:
-                        db.save_board(self.conn, source, board.board, matches)
-                        db.record_company(self.conn, source, board.board, True)
+                        unsaved.append((source, board.board, matches))
                         succeeded += 1
                         fetched += count
                         matched += len(matches)
-                    self.update(boards_done=done, fetched=fetched, matched=matched)
+                    if not tasks or time.monotonic() - saved_at >= SAVE_EVERY_SECONDS:
+                        db.save_boards(self.conn, unsaved)
+                        self.update(boards_done=done, fetched=fetched, matched=matched)
+                        unsaved = []
+                        saved_at = time.monotonic()
         finally:
             for pool in pools.values():
                 pool.shutdown(cancel_futures=True)

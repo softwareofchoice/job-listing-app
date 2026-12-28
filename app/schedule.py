@@ -10,6 +10,9 @@ from app.scan import ScanRunning, start_in_background
 
 CHECK_EVERY_SECONDS = 30
 
+# Start of the latest known scan. Saves asking the database, so that it can sleep when idle.
+last_started: datetime | None = None
+
 
 def last_due(settings: DailyScan, now: datetime) -> datetime:
     """The most recent time a daily scan should have started."""
@@ -27,9 +30,14 @@ def start_if_due(now: datetime) -> bool:
         return False  # The page shows what is wrong.
     if not settings.at:
         return False
+    global last_started
+    due = last_due(settings, now)
+    if last_started and last_started >= due:
+        return False
     with db.connect() as conn:
         latest = db.latest_scan(conn)
-    if latest and latest["started_at"] >= last_due(settings, now):
+    last_started = latest["started_at"] if latest else None
+    if last_started and last_started >= due:
         return False
     try:
         start_in_background()

@@ -7,3 +7,4 @@ __pycache__/
 # Your resume and settings stay on your machine.
 /config/*
 !/config/config.example.yaml
+*.dump
