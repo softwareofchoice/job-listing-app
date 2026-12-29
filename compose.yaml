@@ -58,12 +58,15 @@ services:
     restart: unless-stopped
     volumes:
       - ollama-data:/root/.ollama
+    # Also used by resume-rounder.
+    networks: [default, job-apps]
 
 volumes:
   db-data:
   ollama-data:
 
 networks:
-  # Shared with job-tracker, which shows this app's pages. Whichever starts first creates it.
+  # Shared with job-tracker, which shows this app's pages, and resume-rounder. Whichever
+  # starts first creates it.
   job-apps:
     name: job-apps
