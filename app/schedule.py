@@ -35,8 +35,7 @@ def start_if_due(now: datetime) -> bool:
     if last_started and last_started >= due:
         return False
     with db.connect() as conn:
-        latest = db.latest_scan(conn)
-    last_started = latest["started_at"] if latest else None
+        last_started = db.last_full_scan_start(conn)
     if last_started and last_started >= due:
         return False
     try:

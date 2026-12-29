@@ -17,6 +17,9 @@ and has Claude or Ollama rank them against a resume. The goal is a daily job sea
 4. `llm.py` ranks the matches, only when the job, resume or settings changed.
 5. `notify.py` emails the result.
 
+`POST /api/rankings` and `--rank-only` run only step 4 on the stored jobs. These runs are rows in `scans` with `rank_only`
+set, share the scan lock, and do not count as the daily scan.
+
 ## Decisions to keep
 
 - There is no login: ports are only published on `127.0.0.1`, and `app/api.py` refuses requests that a browser sends

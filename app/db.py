@@ -287,3 +287,9 @@ def set_hidden(conn, job_id: int, hidden: bool) -> bool:
 
 def latest_scan(conn) -> dict | None:
     return conn.execute("SELECT * FROM scans ORDER BY id DESC LIMIT 1").fetchone()
+
+
+def last_full_scan_start(conn) -> datetime | None:
+    """Leaves out runs that only ranked stored jobs."""
+    query = "SELECT max(started_at) AS at FROM scans WHERE NOT rank_only"
+    return conn.execute(query).fetchone()["at"]

@@ -1,8 +1,10 @@
 """One scan: fetch every board, store matching jobs, then rank the new ones.
 
 Run through the API, or from the command line with: python -m app.scan
+Add --rank-only to rank the stored jobs without reading any boards.
 """
 
+import argparse
 import sys
 import threading
 import time
@@ -49,14 +51,17 @@ class ScanRunning(Exception):
 class Scan:
     """Holds a database lock, so only one scan runs at a time across all processes."""
 
-    def __init__(self):
+    def __init__(self, rank_only: bool = False):
+        self.rank_only = rank_only
         self.conn = db.connect(autocommit=True)
         locked = self.conn.execute("SELECT pg_try_advisory_lock(%s) AS ok", [db.SCAN_LOCK])
         if not locked.fetchone()["ok"]:
             self.conn.close()
             raise ScanRunning("A scan is already running.")
         close_interrupted(self.conn)
-        row = self.conn.execute("INSERT INTO scans (status) VALUES ('running') RETURNING id")
+        row = self.conn.execute(
+            "INSERT INTO scans (status, rank_only) VALUES ('running', %s) RETURNING id", [rank_only]
+        )
         self.id = row.fetchone()["id"]
         self.problems: list[str] = []
         self.finished = threading.Event()
@@ -84,7 +89,7 @@ class Scan:
         try:
             config = load_config()
             resume = read_resume(CONFIG_PATH.parent / config.resume)
-            if self.fetch(config):
+            if self.rank_only or self.fetch(config):
                 self.rank(config, resume)
                 status = "done"
         except (ConfigError, LLMUnavailable) as error:
@@ -94,7 +99,8 @@ class Scan:
             raise
         finally:
             self.update(status=status, finished_at=datetime.now(UTC))
-            self.email(config.weights if config else Weights())
+            if not self.rank_only:  # The email is about newly found jobs.
+                self.email(config.weights if config else Weights())
             self.finished.set()
             self.conn.close()  # Also releases the lock.
         return status
@@ -248,15 +254,20 @@ def close_interrupted_on_startup() -> None:
             close_interrupted(conn)
 
 
-def start_in_background() -> None:
-    scan = Scan()
+def start_in_background(rank_only: bool = False) -> None:
+    scan = Scan(rank_only)
     threading.Thread(target=scan.run, daemon=True).start()
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(prog="python -m app.scan")
+    parser.add_argument(
+        "--rank-only", action="store_true", help="rank the stored jobs without reading any boards"
+    )
+    rank_only = parser.parse_args().rank_only
     db.migrate()
     try:
-        scan = Scan()
+        scan = Scan(rank_only)
     except ScanRunning as error:
         print(error, file=sys.stderr)
         return 1
@@ -265,6 +276,9 @@ def main() -> int:
         print(problem, file=sys.stderr)
     with db.connect() as conn:
         result = db.latest_scan(conn)
+    if rank_only:
+        print(f"Ranking {status}: {result['ranked']} of {result['to_rank']} ranked.")
+        return 0 if status == "done" else 1
     print(
         f"Scan {status}: {result['boards_done']} of {result['boards_total']} companies checked, "
         f"{result['fetched']} jobs read, {result['matched']} matched, "
