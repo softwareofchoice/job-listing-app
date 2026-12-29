@@ -141,6 +141,56 @@ def test_limit_leaves_the_rest_for_the_next_scan(setup):
     assert ranker.calls == 3
 
 
+def test_rank_only_ranks_stored_jobs_without_reading_boards(setup, monkeypatch):
+    boards, ranker, _ = setup
+    boards["acme"] = [replace(JOB, external_id=str(n)) for n in range(3)]
+    run()
+
+    def unexpected(*_):
+        raise AssertionError("a ranking run must not do this")
+
+    for name in ("fetch_jobs", "update_companies", "find_companies", "send_result"):
+        monkeypatch.setattr(scan, name, unexpected)
+    assert scan.Scan(rank_only=True).run() == "done"
+    with db.connect() as conn:
+        result = db.latest_scan(conn)
+    assert (result["rank_only"], result["to_rank"], result["ranked"]) == (True, 1, 1)
+    assert (result["boards_total"], result["problems"]) == (0, [])
+    assert [job["fit"] for job in jobs()] == [90, 90, 90]
+
+    assert scan.Scan(rank_only=True).run() == "done"
+    assert ranker.calls == 3  # Nothing had changed.
+
+
+def test_rank_only_does_not_replace_the_daily_scan(setup, monkeypatch):
+    path = setup[2]
+    path.write_text(CONFIG + "daily_scan: {at: '07:00', time_zone: UTC}\n")
+    started = []
+    monkeypatch.setattr(schedule, "load_config", lambda: web_config(path))
+    monkeypatch.setattr(schedule, "start_in_background", lambda: started.append(True))
+    monkeypatch.setattr(schedule, "last_started", None)
+    scan.Scan(rank_only=True).run()
+    assert schedule.start_if_due(datetime.now(UTC))
+    run()
+    monkeypatch.setattr(schedule, "last_started", None)
+    assert not schedule.start_if_due(datetime.now(UTC))
+    assert started == [True]
+
+
+def test_api_starts_ranking(setup, monkeypatch):
+    started = []
+    monkeypatch.setattr(api, "start_in_background", lambda **options: started.append(options))
+    client = TestClient(api.app)
+    assert client.post("/api/rankings").status_code == 202
+    assert started == [{"rank_only": True}]
+
+    def busy(**_):
+        raise scan.ScanRunning("A scan is already running.")
+
+    monkeypatch.setattr(api, "start_in_background", busy)
+    assert client.post("/api/rankings").status_code == 409
+
+
 def test_closed_jobs_and_failed_boards(setup):
     boards, _, _ = setup
     run()

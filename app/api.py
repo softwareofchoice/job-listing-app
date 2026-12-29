@@ -62,6 +62,7 @@ class JobChange(BaseModel):
 class ScanResult(BaseModel):
     id: int
     status: Literal["running", "done", "failed"]
+    rank_only: bool  # Ranked the stored jobs without reading any boards.
     started_at: datetime
     finished_at: datetime | None
     boards_total: int
@@ -188,6 +189,19 @@ def start_scan() -> None:
     """Starts a scan in the background. `/api/status` shows its progress."""
     try:
         start_in_background()
+    except ScanRunning as error:
+        raise HTTPException(409, str(error)) from error
+
+
+@app.post("/api/rankings", status_code=202)
+def start_ranking() -> None:
+    """Ranks the stored open jobs that need it, without looking for new ones.
+
+    It runs in the background like a scan, with the same limit on jobs.
+    `/api/status` shows its progress.
+    """
+    try:
+        start_in_background(rank_only=True)
     except ScanRunning as error:
         raise HTTPException(409, str(error)) from error
 

@@ -39,6 +39,13 @@ second prints a warning that this network was not created for it, which is expec
 
 > The API has no login, so Docker Compose only publishes it on `localhost`.
 
+### Rank the jobs you already have
+
+**Rank saved jobs** in job-tracker ranks open jobs that have no score yet, or whose score is out of date because you
+changed your resume or settings. It does not look for new jobs. Use it when a scan found more jobs than
+`max_jobs_per_scan`: each time ranks up to that many. It costs the same per job as ranking in a scan, sends no email and
+does not replace the daily scan. Jobs are matched against `search` only during a scan.
+
 ### Each day
 
 `daily_scan` in the config is optional: without it, the app scans only when you choose **Scan now**. With it set,
@@ -147,6 +154,7 @@ The full reference is at <http://localhost:8000/docs> while the app is running.
 | `GET /api/jobs/{id}` | One job with its description and scores |
 | `PATCH /api/jobs/{id}` | Hides or shows a job, with `{"hidden": true}` or `{"hidden": false}` |
 | `POST /api/scans` | Starts a scan, or returns 409 if one is running |
+| `POST /api/rankings` | Ranks the stored jobs without looking for new ones, or returns 409 if a scan is running |
 | `GET /api/companies?q=&source=&sort=name&page=1` | The companies the next scan checks, 100 to a page. `sort` is `name` or `newest` (by the date found) |
 | `GET /api/jobspipe` | Jobs used and new companies found through JobsPipe |
 
@@ -159,6 +167,8 @@ Shows the result when it is done:
 ```bash
 docker compose exec app python -m app.scan
 ```
+
+Add `--rank-only` to only rank the jobs you already have.
 
 ## Database
 
